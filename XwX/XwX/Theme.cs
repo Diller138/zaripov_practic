@@ -255,6 +255,8 @@ namespace GameAccountRental
                     return IsDarkMode ? Color.FromArgb(90, 180, 245) : Color.FromArgb(0, 100, 180);
                 case "выдан":
                     return IsDarkMode ? Color.FromArgb(170, 160, 255) : Color.FromArgb(96, 80, 200);
+                case "завершён": // <--- ДОБАВЛЕНО
+                    return IsDarkMode ? Color.FromArgb(150, 150, 160) : Color.FromArgb(110, 115, 125);
                 default:
                     return null;
             }

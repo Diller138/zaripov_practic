@@ -12,7 +12,7 @@ namespace GameAccountRental
         private const string ConnStr = "Host=localhost;Port=5432;Database=MyDataBase;Username=user1;Password=12345678";
 
         private TextBox txtSearch;
-        private Button btnSearch, btnRent, btnLogout;
+        private Button btnSearch, btnRent, btnLogout, btnProfile;
         private DataGridView dgv;
 
         public FormMain()
@@ -45,7 +45,7 @@ namespace GameAccountRental
                 OpenDetails(Convert.ToInt32(dgv.Rows[e.RowIndex].Cells["id"].Value));
             };
 
-            // Полный список игр во всплывающей подсказке (колонка «Игры» обрезается многоточием)
+            // Полный список игр во всплывающей подсказке
             dgv.CellToolTipTextNeeded += (s, e) =>
             {
                 if (e.RowIndex < 0 || e.ColumnIndex < 0) return;
@@ -68,7 +68,6 @@ namespace GameAccountRental
             btnLogout.Width = 160;
             btnLogout.Click += (s, e) => this.Close();
 
-            // Порядок: Fill -> разделитель -> Right (последний докуется первым)
             bottom.Controls.Add(btnRent);
             bottom.Controls.Add(new Panel { Dock = DockStyle.Right, Width = 12 });
             bottom.Controls.Add(btnLogout);
@@ -86,6 +85,16 @@ namespace GameAccountRental
             btnSearch.Click += (s, e) => LoadData();
             toolbar.Controls.Add(txtSearch);
             toolbar.Controls.Add(btnSearch);
+
+            // --- КНОПКА ЛИЧНЫЙ КАБИНЕТ ---
+            var profileHost = new Panel { Dock = DockStyle.Right, Width = 220, Padding = new Padding(0, 14, 16, 14) };
+            btnProfile = Theme.MakeButton("Личный кабинет", BtnKind.Secondary);
+            btnProfile.Dock = DockStyle.Fill;
+            btnProfile.Click += (s, e) => OpenProfile();
+            profileHost.Controls.Add(btnProfile);
+            toolbar.Controls.Add(profileHost);
+            // -----------------------------
+
             this.Controls.Add(toolbar);
 
             this.Controls.Add(Theme.MakeHeader("Каталог аккаунтов", true));
@@ -102,6 +111,20 @@ namespace GameAccountRental
                 using (var f = new FormAccountDetails(accountId))
                     f.ShowDialog(this);
                 LoadData();   // статус аккаунта мог измениться после аренды
+            }
+            catch (Exception ex)
+            {
+                Theme.Error(ex.Message);
+            }
+        }
+
+        private void OpenProfile()
+        {
+            try
+            {
+                using (var f = new FormUserProfile())
+                    f.ShowDialog(this);
+                LoadData();   // статусы могли измениться
             }
             catch (Exception ex)
             {
@@ -169,10 +192,10 @@ namespace GameAccountRental
                 return;
             }
 
-            // Вся логика (проверка статуса, вопрос о сроке, транзакция, понятные ошибки) — в RentService
+            // Вся логика аренды в RentService
             RentService.TryRent(this, Convert.ToInt32(dgv.CurrentRow.Cells["id"].Value));
 
-            LoadData();   // обновляем в любом случае: статус мог измениться
+            LoadData();   // обновляем таблицу
         }
     }
 }

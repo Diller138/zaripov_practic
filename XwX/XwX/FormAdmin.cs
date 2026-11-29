@@ -45,7 +45,6 @@ namespace GameAccountRental
 
             var bottom = new Panel { Dock = DockStyle.Bottom, Height = 70, Padding = new Padding(16, 10, 16, 16) };
 
-
             btnExportExcel = Theme.MakeButton("Экспорт заказов в Excel", BtnKind.Success);
             btnExportExcel.Dock = DockStyle.Left;
             btnExportExcel.Width = 260;
@@ -121,8 +120,21 @@ namespace GameAccountRental
             tabUsers.Controls.Add(MakeButtonPanel(btnToggleUser));
             tabs.TabPages.Add(tabUsers);
 
+            // ---------- Вкладка «Обращения» (НОВОЕ) ----------
+            var tabSupport = MakeTab("Обращения");
+            tabSupport.Controls.Add(new SupportInboxPanel());
+            tabs.TabPages.Add(tabSupport);
+
             Theme.Apply(this);
-            this.Load += (s, e) => { LoadGames(); LoadAccounts(); LoadUsers(); };
+
+            // Загрузка с проверкой просроченных заказов (НОВОЕ)
+            this.Load += (s, e) =>
+            {
+                OrderMaintenance.CheckExpiredOrders();
+                LoadGames();
+                LoadAccounts();
+                LoadUsers();
+            };
         }
 
         // ---------- helpers ----------
@@ -206,7 +218,6 @@ namespace GameAccountRental
             if (!dgvGames.IsDisposed) dgvGames.Invalidate();
         }
 
-        /// <summary>Колонка «Обложка» — не данные, а картинка из кэша: переживает перезагрузку DataSource, сортировку и фильтрацию.</summary>
         private void DgvGames_CellFormatting(object sender, DataGridViewCellFormattingEventArgs e)
         {
             if (e.RowIndex < 0 || e.ColumnIndex < 0 || e.RowIndex >= dgvGames.Rows.Count) return;

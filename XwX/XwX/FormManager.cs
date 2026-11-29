@@ -1,5 +1,4 @@
-﻿using Microsoft.VisualBasic;
-using Npgsql;
+﻿using Npgsql;
 using System;
 using System.Data;
 using System.Drawing;
@@ -11,6 +10,7 @@ namespace GameAccountRental
     {
         private const string ConnStr = "Host=localhost;Port=5432;Database=MyDataBase;Username=user1;Password=12345678";
 
+        private ThemedTabControl tabs;
         private Button btnRefresh, btnAccept, btnIssue, btnReject, btnLogout;
         private DataGridView dgv;
 
@@ -22,7 +22,21 @@ namespace GameAccountRental
             this.Text = "Панель менеджера";
 
             // Fill -> Bottom -> Top
-            var gridHost = new Panel { Dock = DockStyle.Fill, Padding = new Padding(16, 4, 16, 4) };
+            tabs = new ThemedTabControl { Dock = DockStyle.Fill };
+            this.Controls.Add(tabs);
+
+            var bottom = new Panel { Dock = DockStyle.Bottom, Height = 70, Padding = new Padding(16, 10, 16, 16) };
+            btnLogout = Theme.MakeButton("Выйти", BtnKind.Danger);
+            btnLogout.Dock = DockStyle.Fill;
+            btnLogout.Click += (s, e) => this.Close();
+            bottom.Controls.Add(btnLogout);
+            this.Controls.Add(bottom);
+
+            this.Controls.Add(Theme.MakeHeader("Панель менеджера", true));
+
+            // ---------- Вкладка «Заказы» ----------
+            var tabOrders = MakeTab("Заказы");
+
             dgv = new DataGridView
             {
                 Dock = DockStyle.Fill,
@@ -35,21 +49,13 @@ namespace GameAccountRental
                 AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill
             };
             Theme.StyleGrid(dgv);
-            gridHost.Controls.Add(dgv);
-            this.Controls.Add(gridHost);
-
-            var bottom = new Panel { Dock = DockStyle.Bottom, Height = 70, Padding = new Padding(16, 10, 16, 16) };
-            btnLogout = Theme.MakeButton("Выйти", BtnKind.Danger);
-            btnLogout.Dock = DockStyle.Fill;
-            btnLogout.Click += (s, e) => this.Close();
-            bottom.Controls.Add(btnLogout);
-            this.Controls.Add(bottom);
+            tabOrders.Controls.Add(dgv);           // Fill первым
 
             var toolbar = new FlowLayoutPanel
             {
                 Dock = DockStyle.Top,
-                Height = 62,
-                Padding = new Padding(13, 12, 13, 6)
+                Height = 56,
+                Padding = new Padding(0, 6, 0, 6)
             };
             btnRefresh = Theme.MakeButton("Обновить", BtnKind.Secondary);
             btnAccept = Theme.MakeButton("Принять", BtnKind.Primary);
@@ -63,12 +69,33 @@ namespace GameAccountRental
             toolbar.Controls.Add(btnAccept);
             toolbar.Controls.Add(btnIssue);
             toolbar.Controls.Add(btnReject);
-            this.Controls.Add(toolbar);
+            tabOrders.Controls.Add(toolbar);
 
-            this.Controls.Add(Theme.MakeHeader("Панель менеджера", true));
+            tabs.TabPages.Add(tabOrders);
+
+            // ---------- Вкладка «Обращения» ----------
+            var tabSupport = MakeTab("Обращения");
+            tabSupport.Controls.Add(new SupportInboxPanel());
+            tabs.TabPages.Add(tabSupport);
 
             Theme.Apply(this);
-            this.Load += (s, e) => LoadData();
+
+            this.Load += (s, e) =>
+            {
+                OrderMaintenance.CheckExpiredOrders();   // завершаем просроченные аренды и меняем пароли
+                LoadData();
+            };
+        }
+
+        private static TabPage MakeTab(string title)
+        {
+            return new TabPage(title)
+            {
+                UseVisualStyleBackColor = false,
+                BackColor = Theme.Bg,
+                ForeColor = Theme.Text,
+                Padding = new Padding(16, 8, 16, 8)
+            };
         }
 
         private void LoadData()
