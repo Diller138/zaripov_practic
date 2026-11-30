@@ -22,6 +22,7 @@ namespace GameAccountRental
         {
             this.Font = new Font("Segoe UI", 10f);
             this.StartPosition = FormStartPosition.CenterParent;
+            this.WindowState = FormWindowState.Maximized;
             this.MinimumSize = new Size(800, 600);
             this.Text = "Личный кабинет";
 
@@ -58,6 +59,7 @@ namespace GameAccountRental
                 AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill
             };
             Theme.StyleGrid(dgv);
+            EmptyState.Attach(dgv, "У вас пока нет аренд", EmptyIcon.Document);
 
             // Данные для входа — моноширинным шрифтом, «Срок истёк» и «—» приглушённо
             dgv.CellFormatting += (s, e) =>
@@ -79,7 +81,9 @@ namespace GameAccountRental
             tabSupport.Controls.Add(chat);
             tabs.TabPages.Add(tabSupport);
 
+            Theme.EnableBackdrop(this);
             Theme.Apply(this);
+            this.Load += (s, e) => this.WindowState = FormWindowState.Maximized;
             this.Load += (s, e) => LoadOrders();
         }
 

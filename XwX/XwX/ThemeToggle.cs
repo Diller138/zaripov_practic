@@ -14,7 +14,7 @@ namespace GameAccountRental
     {
         private const int TrackW = 52;
         private const int TrackH = 26;
-        private const int RightGap = 20;       // отступ справа от дорожки
+        private const int RightGap = 2;        // небольшой запас справа
 
         private readonly Timer _timer = new Timer { Interval = 15 };
         private float _pos;                    // 0 = светлая, 1 = тёмная
@@ -86,6 +86,37 @@ namespace GameAccountRental
 
             using (var br = new SolidBrush(Color.White))
                 g.FillEllipse(br, x, top + 3, knob, knob);
+
+            // иконка на бегунке: солнце (светлая) / луна (тёмная)
+            float cx = x + knob / 2f, cy = top + 3 + knob / 2f;
+            if (_pos < 0.5f)
+            {
+                using (var br = new SolidBrush(Color.FromArgb(245, 166, 35)))
+                    g.FillEllipse(br, cx - 3.5f, cy - 3.5f, 7f, 7f);
+                using (var pen = new Pen(Color.FromArgb(245, 166, 35), 1.2f))
+                    for (int i = 0; i < 8; i++)
+                    {
+                        double a = i * Math.PI / 4;
+                        g.DrawLine(pen,
+                            cx + (float)Math.Cos(a) * 5.4f, cy + (float)Math.Sin(a) * 5.4f,
+                            cx + (float)Math.Cos(a) * 7.4f, cy + (float)Math.Sin(a) * 7.4f);
+                    }
+            }
+            else
+            {
+                using (var moon = new GraphicsPath())
+                using (var cut = new GraphicsPath())
+                {
+                    moon.AddEllipse(cx - 5.5f, cy - 5.5f, 11f, 11f);
+                    cut.AddEllipse(cx - 1.5f, cy - 7.5f, 10f, 10f);
+                    using (var rg = new Region(moon))
+                    {
+                        rg.Exclude(cut);
+                        using (var br = new SolidBrush(Color.FromArgb(70, 88, 150)))
+                            g.FillRegion(br, rg);
+                    }
+                }
+            }
         }
 
         private static GraphicsPath Pill(RectangleF r)

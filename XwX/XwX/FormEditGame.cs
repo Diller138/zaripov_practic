@@ -17,14 +17,14 @@ namespace GameAccountRental
             "Racing", "Horror", "Survival", "Fighting", "Battle Royale", "MMO", "Sandbox", "Puzzle", "Indie"
         };
 
-        private TextBox txtId, txtTitle, txtCoverUrl;
+        private ModernTextBox txtId, txtTitle, txtCoverUrl;
         private ComboBox cmbGenre, cmbPlatform;
         private Button btnSave;
 
         public FormEditGame(int? gameId = null)
         {
             this.Font = new Font("Segoe UI", 10f);
-            this.StartPosition = FormStartPosition.CenterScreen;
+            this.StartPosition = FormStartPosition.CenterParent;
             this.MinimumSize = new Size(800, 600);
             this.Text = gameId.HasValue ? "Редактирование игры" : "Новая игра";
 
@@ -45,10 +45,10 @@ namespace GameAccountRental
             table.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 376));
             card.Controls.Add(table);
 
-            txtId = new TextBox { ReadOnly = true, Enabled = false };   // ID менять нельзя — серое, неактивное поле
-            txtTitle = new TextBox();
+            txtId = new ModernTextBox { ReadOnly = true };   // ID менять нельзя — серое, неактивное поле
+            txtTitle = new ModernTextBox();
             cmbGenre = new ComboBox();
-            txtCoverUrl = new TextBox();
+            txtCoverUrl = new ModernTextBox();
             cmbPlatform = new ComboBox();
 
             Theme.StyleInput(txtId);

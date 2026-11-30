@@ -12,7 +12,7 @@ namespace GameAccountRental
     {
         private const string ConnStr = "Host=localhost;Port=5432;Database=MyDataBase;Username=user1;Password=12345678";
 
-        private TextBox txtId, txtAccLogin, txtAccPassword, txtGameSearch;
+        private ModernTextBox txtId, txtAccLogin, txtAccPassword, txtGameSearch;
         private NumericUpDown numPrice;
         private ComboBox cmbStatus, cmbPlatform;
         private CheckedListBox checkedListGames;
@@ -32,7 +32,7 @@ namespace GameAccountRental
         public FormEditAccount(int? accountId = null)
         {
             this.Font = new Font("Segoe UI", 10f);
-            this.StartPosition = FormStartPosition.CenterScreen;
+            this.StartPosition = FormStartPosition.CenterParent;
             this.MinimumSize = new Size(800, 600);
             this.ClientSize = new Size(900, 700);
             this.Text = accountId.HasValue ? "Редактирование аккаунта" : "Новый аккаунт";
@@ -65,9 +65,9 @@ namespace GameAccountRental
             table.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
             table.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
 
-            txtId = new TextBox { ReadOnly = true, Enabled = false };
-            txtAccLogin = new TextBox();
-            txtAccPassword = new TextBox();
+            txtId = new ModernTextBox { ReadOnly = true };
+            txtAccLogin = new ModernTextBox();
+            txtAccPassword = new ModernTextBox();
             numPrice = new NumericUpDown
             {
                 DecimalPlaces = 2,
@@ -101,7 +101,7 @@ namespace GameAccountRental
             checkedListGames.ItemCheck += CheckedListGames_ItemCheck;
             Theme.StyleCheckedList(checkedListGames);
 
-            txtGameSearch = new TextBox();
+            txtGameSearch = new ModernTextBox { Icon = FieldIcon.Search };
             Theme.StyleInput(txtGameSearch);
             Theme.SetPlaceholder(txtGameSearch, "Поиск по играм…");
             txtGameSearch.TextChanged += (s, e) => RefreshGames();

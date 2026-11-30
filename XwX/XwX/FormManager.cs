@@ -11,13 +11,14 @@ namespace GameAccountRental
         private const string ConnStr = "Host=localhost;Port=5432;Database=MyDataBase;Username=user1;Password=12345678";
 
         private ThemedTabControl tabs;
-        private Button btnRefresh, btnAccept, btnIssue, btnReject, btnLogout;
+        private Button btnRefresh, btnAccept, btnIssue, btnReject;
         private DataGridView dgv;
 
         public FormManager()
         {
             this.Font = new Font("Segoe UI", 10f);
             this.StartPosition = FormStartPosition.CenterScreen;
+            this.WindowState = FormWindowState.Maximized;
             this.MinimumSize = new Size(800, 600);
             this.Text = "Панель менеджера";
 
@@ -25,14 +26,7 @@ namespace GameAccountRental
             tabs = new ThemedTabControl { Dock = DockStyle.Fill };
             this.Controls.Add(tabs);
 
-            var bottom = new Panel { Dock = DockStyle.Bottom, Height = 70, Padding = new Padding(16, 10, 16, 16) };
-            btnLogout = Theme.MakeButton("Выйти", BtnKind.Danger);
-            btnLogout.Dock = DockStyle.Fill;
-            btnLogout.Click += (s, e) => this.Close();
-            bottom.Controls.Add(btnLogout);
-            this.Controls.Add(bottom);
-
-            this.Controls.Add(Theme.MakeHeader("Панель менеджера", true));
+            this.Controls.Add(Theme.MakeHeader("Панель менеджера", true, () => this.Close()));
 
             // ---------- Вкладка «Заказы» ----------
             var tabOrders = MakeTab("Заказы");
@@ -49,6 +43,7 @@ namespace GameAccountRental
                 AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill
             };
             Theme.StyleGrid(dgv);
+            EmptyState.Attach(dgv, "Пока нет заказов", EmptyIcon.Document);
             tabOrders.Controls.Add(dgv);           // Fill первым
 
             var toolbar = new FlowLayoutPanel
@@ -78,6 +73,7 @@ namespace GameAccountRental
             tabSupport.Controls.Add(new SupportInboxPanel());
             tabs.TabPages.Add(tabSupport);
 
+            Theme.EnableBackdrop(this);
             Theme.Apply(this);
 
             this.Load += (s, e) =>
@@ -210,7 +206,7 @@ namespace GameAccountRental
                 return;
             }
 
-            if (MessageBox.Show("Отклонить выбранный заказ? Аккаунт снова станет свободным.", "Подтверждение",
+            if (Dialogs.Message(this, "Отклонить выбранный заказ? Аккаунт снова станет свободным.", "Подтверждение",
                     MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes) return;
 
             try

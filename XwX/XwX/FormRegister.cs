@@ -9,87 +9,88 @@ namespace GameAccountRental
     {
         private const string ConnStr = "Host=localhost;Port=5432;Database=MyDataBase;Username=user1;Password=12345678";
 
-        private TextBox txtLogin, txtEmail, txtPassword, txtConfirm;
+        private ModernTextBox txtLogin, txtEmail, txtPassword, txtConfirm;
         private Button btnRegister;
 
         public FormRegister()
         {
             this.Font = new Font("Segoe UI", 10f);
-            this.StartPosition = FormStartPosition.CenterScreen;
-            this.MinimumSize = new Size(800, 600);
             this.Text = "Регистрация";
+            this.ClientSize = new Size(920, 640);
+            this.StartPosition = FormStartPosition.CenterParent;
+            this.FormBorderStyle = FormBorderStyle.FixedSingle;
+            this.MaximizeBox = false;
+            this.MinimizeBox = false;
 
-            // ТУМБЛЕР ТЕМЫ (правый верхний угол)
-            this.Controls.Add(new ThemeToggle { Left = this.ClientSize.Width - 80, Top = 15, Height = 40, Anchor = AnchorStyles.Top | AnchorStyles.Right });
-
-            Theme.Apply(this);
-
-            var host = new Panel { Dock = DockStyle.Fill, BackColor = Theme.Bg };
-            this.Controls.Add(host);
-
-            // Карточка по центру
-            var card = Theme.MakeCard(440);
-            host.Controls.Add(card);
-
-            var table = new TableLayoutPanel
+            // Fill -> Left
+            var right = new Panel { Dock = DockStyle.Fill, Tag = Skin.Surface };
+            this.Controls.Add(right);
+            this.Controls.Add(new AuthArtPanel
             {
-                AutoSize = true,
-                AutoSizeMode = AutoSizeMode.GrowAndShrink,
-                ColumnCount = 1,
-                Location = new Point(32, 32)
-            };
-            table.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 376));
-            card.Controls.Add(table);
+                Dock = DockStyle.Left,
+                Width = 420,
+                Headline = "Присоединяйся\nк игре.",
+                Tagline = "Создай аккаунт за минуту и арендуй любимые игры."
+            });
 
-            var lblTitle = new Label
+            right.Controls.Add(new ThemeToggle
+            {
+                Size = new Size(54, 40),
+                Left = 500 - 54 - 20,
+                Top = 14,
+                Anchor = AnchorStyles.Top | AnchorStyles.Right
+            });
+
+            var col = new Panel { Width = 340, Height = 470, Tag = Skin.Surface };
+            right.Controls.Add(col);
+            Theme.CenterIn(right, col);
+
+            col.Controls.Add(new Label
             {
                 Text = "Создание аккаунта",
-                AutoSize = true,
-                ForeColor = Theme.Text,
-                Font = new Font("Segoe UI", 16f, FontStyle.Bold),
-                Margin = new Padding(3, 0, 3, 2)
-            };
-            var lblSub = new Label
+                Font = new Font("Segoe UI", 19f, FontStyle.Bold),
+                Left = 0,
+                Top = 0,
+                Width = 340,
+                Height = 42
+            });
+            col.Controls.Add(Theme.Mark(new Label
             {
                 Text = "Заполните данные, чтобы начать арендовать аккаунты",
-                AutoSize = true,
-                ForeColor = Theme.Muted,
-                MaximumSize = new Size(376, 0),
-                Margin = new Padding(3, 0, 3, 14)
-            };
-            table.Controls.Add(lblTitle, 0, 0);
-            table.Controls.Add(lblSub, 0, 1);
-            table.RowCount = 2;
+                Left = 2,
+                Top = 44,
+                Width = 336,
+                Height = 44
+            }, Skin.Muted));
 
-            txtLogin = new TextBox();
-            txtEmail = new TextBox();
-            txtPassword = new TextBox { UseSystemPasswordChar = true };
-            txtConfirm = new TextBox { UseSystemPasswordChar = true };
-            foreach (var t in new[] { txtLogin, txtEmail, txtPassword, txtConfirm })
-                Theme.StyleInput(t);
+            txtLogin = new ModernTextBox { Icon = FieldIcon.User };
+            txtEmail = new ModernTextBox { Icon = FieldIcon.Mail };
+            txtPassword = new ModernTextBox { Icon = FieldIcon.Lock, UseSystemPasswordChar = true };
+            txtConfirm = new ModernTextBox { Icon = FieldIcon.Lock, UseSystemPasswordChar = true };
 
             Theme.SetPlaceholder(txtLogin, "Придумайте логин");
             Theme.SetPlaceholder(txtEmail, "name@example.com");
             Theme.SetPlaceholder(txtPassword, "Не короче 6 символов");
             Theme.SetPlaceholder(txtConfirm, "Повторите пароль");
 
-            Theme.AddStacked(table, "Логин", txtLogin);
-            Theme.AddStacked(table, "Email", txtEmail);
-            Theme.AddStacked(table, "Пароль", txtPassword);
-            Theme.AddStacked(table, "Повтор пароля", txtConfirm);
+            string[] captions = { "Логин", "Email", "Пароль", "Повтор пароля" };
+            ModernTextBox[] fields = { txtLogin, txtEmail, txtPassword, txtConfirm };
+            for (int i = 0; i < fields.Length; i++)
+            {
+                int y = 104 + i * 76;
+                col.Controls.Add(Theme.Mark(new Label { Text = captions[i], Left = 2, Top = y, Width = 336, Height = 22 }, Skin.Muted));
+                fields[i].SetBounds(0, y + 24, 340, 42);
+                col.Controls.Add(fields[i]);
+            }
 
             btnRegister = Theme.MakeButton("Зарегистрироваться", BtnKind.Primary);
-            btnRegister.Height = 44;
-            btnRegister.Dock = DockStyle.Fill;
-            btnRegister.Margin = new Padding(3, 16, 3, 0);
+            btnRegister.SetBounds(0, 424, 340, 46);
             btnRegister.Click += BtnRegister_Click;
-            int r = table.RowCount;
-            table.Controls.Add(btnRegister, 0, r);
-            table.RowCount = r + 1;
+            col.Controls.Add(btnRegister);
 
-            card.Height = table.GetPreferredSize(Size.Empty).Height + 64;
-            Theme.CenterIn(host, card);
             this.AcceptButton = btnRegister;
+            Theme.Apply(this);
+            FormFx.FadeIn(this);   // плавное появление
         }
 
         private void BtnRegister_Click(object sender, EventArgs e)

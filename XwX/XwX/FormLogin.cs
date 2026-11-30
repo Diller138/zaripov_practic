@@ -6,8 +6,8 @@ namespace GameAccountRental
 {
     public class FormLogin : Form
     {
-        private TextBox txtLogin;
-        private TextBox txtPassword;
+        private ModernTextBox txtLogin;
+        private ModernTextBox txtPassword;
         private Button btnLogin;
         private Button btnRegister;
 
@@ -15,81 +15,82 @@ namespace GameAccountRental
         {
             this.Text = "Вход в систему";
             this.Font = new Font("Segoe UI", 10f);
-            this.ClientSize = new Size(420, 500);
+            this.ClientSize = new Size(920, 580);
             this.StartPosition = FormStartPosition.CenterScreen;
             this.FormBorderStyle = FormBorderStyle.FixedSingle;
             this.MaximizeBox = false;
 
-            // Акцентная полоса сверху
-            this.Controls.Add(new Panel { Dock = DockStyle.Top, Height = 5, BackColor = Theme.Accent, Tag = Skin.Accent });
+            // Fill -> Left
+            var right = new Panel { Dock = DockStyle.Fill, Tag = Skin.Surface };
+            this.Controls.Add(right);
+            this.Controls.Add(new AuthArtPanel { Dock = DockStyle.Left, Width = 420 });
 
-            // ТУМБЛЕР ТЕМЫ (правый верхний угол)
-            this.Controls.Add(new ThemeToggle { Left = this.ClientSize.Width - 72, Top = 15, Height = 40 });
-
-            this.Controls.Add(new Label
+            // тумблер темы (правый верхний угол правой колонки)
+            right.Controls.Add(new ThemeToggle
             {
-                Text = "Аренда игровых аккаунтов",
-                Font = new Font("Segoe UI", 17f, FontStyle.Bold),
-                TextAlign = ContentAlignment.MiddleCenter,
-                Left = 0,
-                Top = 50,
-                Width = 420,
-                Height = 40
+                Size = new Size(54, 40),
+                Left = 500 - 54 - 20,
+                Top = 14,
+                Anchor = AnchorStyles.Top | AnchorStyles.Right
             });
 
-            this.Controls.Add(Theme.Mark(new Label
+            // колонка формы, центрируется в правой части
+            var col = new Panel { Width = 340, Height = 440, Tag = Skin.Surface };
+            right.Controls.Add(col);
+            Theme.CenterIn(right, col);
+
+            col.Controls.Add(new Label
+            {
+                Text = "Добро пожаловать",
+                Font = new Font("Segoe UI", 19f, FontStyle.Bold),
+                Left = 0,
+                Top = 0,
+                Width = 340,
+                Height = 42
+            });
+            col.Controls.Add(Theme.Mark(new Label
             {
                 Text = "Войдите, чтобы продолжить",
-                TextAlign = ContentAlignment.MiddleCenter,
-                Left = 0,
-                Top = 92,
-                Width = 420,
+                Left = 2,
+                Top = 44,
+                Width = 340,
                 Height = 24
             }, Skin.Muted));
 
-            // Логин
-            this.Controls.Add(Theme.Mark(new Label { Text = "Логин", Left = 40, Top = 150, Width = 340, Height = 22 }, Skin.Muted));
-            txtLogin = new TextBox { Left = 40, Top = 176, Width = 340 };
-            Theme.StyleInput(txtLogin);
+            col.Controls.Add(Theme.Mark(new Label { Text = "Логин", Left = 2, Top = 98, Width = 340, Height = 22 }, Skin.Muted));
+            txtLogin = new ModernTextBox { Left = 0, Top = 122, Width = 340, Icon = FieldIcon.User };
             Theme.SetPlaceholder(txtLogin, "Введите логин");
-            this.Controls.Add(txtLogin);
+            col.Controls.Add(txtLogin);
 
-            // Пароль
-            this.Controls.Add(Theme.Mark(new Label { Text = "Пароль", Left = 40, Top = 228, Width = 340, Height = 22 }, Skin.Muted));
-            txtPassword = new TextBox { Left = 40, Top = 254, Width = 340, UseSystemPasswordChar = true };
-            Theme.StyleInput(txtPassword);
+            col.Controls.Add(Theme.Mark(new Label { Text = "Пароль", Left = 2, Top = 178, Width = 340, Height = 22 }, Skin.Muted));
+            txtPassword = new ModernTextBox { Left = 0, Top = 202, Width = 340, Icon = FieldIcon.Lock, UseSystemPasswordChar = true };
             Theme.SetPlaceholder(txtPassword, "Введите пароль");
-            this.Controls.Add(txtPassword);
+            col.Controls.Add(txtPassword);
 
-            // Кнопки
             btnLogin = Theme.MakeButton("Войти", BtnKind.Primary);
-            btnLogin.Left = 40;
-            btnLogin.Top = 324;
-            btnLogin.Width = 340;
-            btnLogin.Height = 44;
+            btnLogin.SetBounds(0, 276, 340, 46);
             btnLogin.Click += BtnLogin_Click;
-            this.Controls.Add(btnLogin);
+            col.Controls.Add(btnLogin);
 
-            this.Controls.Add(Theme.Mark(new Label
+            col.Controls.Add(Theme.Mark(new Label
             {
                 Text = "Нет аккаунта?",
                 TextAlign = ContentAlignment.MiddleCenter,
                 Left = 0,
-                Top = 388,
-                Width = 420,
+                Top = 346,
+                Width = 340,
                 Height = 22
             }, Skin.Muted));
 
             btnRegister = Theme.MakeButton("Создать аккаунт", BtnKind.Secondary);
-            btnRegister.Left = 40;
-            btnRegister.Top = 416;
-            btnRegister.Width = 340;
-            btnRegister.Height = 40;
+            btnRegister.SetBounds(0, 374, 340, 42);
             btnRegister.Click += BtnRegister_Click;
-            this.Controls.Add(btnRegister);
+            col.Controls.Add(btnRegister);
 
             this.AcceptButton = btnLogin;
             Theme.Apply(this);
+
+            FormFx.FadeIn(this);   // плавное появление (Opacity 0 -> 1)
         }
 
         private void BtnLogin_Click(object sender, EventArgs e)
@@ -138,7 +139,7 @@ namespace GameAccountRental
         {
             using (var regForm = new FormRegister())
             {
-                regForm.ShowDialog(this);
+                Dialogs.ShowDimmed(regForm, this);
             }
         }
     }

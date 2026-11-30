@@ -11,6 +11,10 @@ namespace GameAccountRental
             Application.EnableVisualStyles();
             Application.SetCompatibleTextRenderingDefault(false);
 
+            // Экран загрузки: показывается один раз при старте (сам плавно исчезает через ~2 с)
+            using (var splash = new FormSplash())
+                splash.ShowDialog();
+
             // Главный цикл приложения
             while (true)
             {

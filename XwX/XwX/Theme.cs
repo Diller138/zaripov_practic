@@ -18,13 +18,103 @@ namespace GameAccountRental
         public static event EventHandler ThemeChanged;
         public static bool IsDarkMode { get; set; } = false;
 
-        public static Color Bg { get { return IsDarkMode ? Color.FromArgb(30, 30, 30) : Color.FromArgb(243, 244, 247); } }
-        public static Color Surface { get { return IsDarkMode ? Color.FromArgb(37, 37, 38) : Color.White; } }
-        public static Color Surface2 { get { return IsDarkMode ? Color.FromArgb(51, 51, 55) : Color.FromArgb(236, 239, 244); } }
-        public static Color Border { get { return IsDarkMode ? Color.FromArgb(63, 63, 70) : Color.FromArgb(208, 213, 221); } }
+        public static Color Bg { get { return IsDarkMode ? Color.FromArgb(18, 18, 18) : Color.FromArgb(243, 244, 247); } }
+        public static Color Surface { get { return IsDarkMode ? Color.FromArgb(30, 30, 30) : Color.White; } }
+        public static Color Surface2 { get { return IsDarkMode ? Color.FromArgb(45, 45, 45) : Color.FromArgb(236, 239, 244); } }
+        public static Color Border { get { return IsDarkMode ? Color.FromArgb(58, 58, 62) : Color.FromArgb(208, 213, 221); } }
         public static Color Text { get { return IsDarkMode ? Color.FromArgb(241, 241, 241) : Color.FromArgb(31, 35, 41); } }
-        public static Color Muted { get { return IsDarkMode ? Color.FromArgb(156, 156, 160) : Color.FromArgb(99, 106, 117); } }
+        public static Color Muted { get { return IsDarkMode ? Color.FromArgb(160, 160, 168) : Color.FromArgb(99, 106, 117); } }
         public static Color Accent { get { return Color.FromArgb(0, 122, 204); } }
+
+        // поля ввода: фон #2D2D2D + лёгкая обводка в тёмной теме
+        public static Color InputBg { get { return IsDarkMode ? Color.FromArgb(45, 45, 45) : Color.FromArgb(244, 246, 249); } }
+        public static Color InputBorder { get { return IsDarkMode ? Color.FromArgb(72, 72, 78) : Color.FromArgb(205, 211, 221); } }
+        // светло-серый, хорошо читаемый плейсхолдер
+        public static Color PlaceholderColor { get { return IsDarkMode ? Color.FromArgb(165, 165, 175) : Color.FromArgb(125, 132, 145); } }
+        // приглушённое выделение строк таблицы (#264F78 в тёмной теме)
+        public static Color GridSelection { get { return IsDarkMode ? Color.FromArgb(38, 79, 120) : Accent; } }
+
+        // ----- Тонкий градиент на фоне основных форм -----
+        public static Color BgTop { get { return IsDarkMode ? Color.FromArgb(18, 18, 18) : Color.FromArgb(243, 244, 247); } }
+        public static Color BgBottom { get { return IsDarkMode ? Color.FromArgb(24, 24, 24) : Color.FromArgb(232, 234, 239); } }
+
+        private static readonly HashSet<Form> BackdropForms = new HashSet<Form>();
+        private static readonly HashSet<Control> HookedPages = new HashSet<Control>();
+
+        /// <summary>Включить градиентный фон для формы (вызывать до Theme.Apply).</summary>
+        public static void EnableBackdrop(Form f)
+        {
+            if (!BackdropForms.Add(f)) return;
+            try
+            {
+                typeof(Control).GetProperty("DoubleBuffered",
+                    System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance).SetValue(f, true, null);
+            }
+            catch { }
+            f.Paint += (s, e) => PaintBackdrop(e.Graphics, f, e.ClipRectangle);
+            f.Resize += (s, e) => f.Invalidate(true);
+            f.FormClosed += (s, e) => BackdropForms.Remove(f);
+        }
+
+        public static bool UsesBackdrop(Control c)
+        {
+            Form f = c.FindForm();
+            return f != null && BackdropForms.Contains(f);
+        }
+
+        /// <summary>Рисует участок градиента формы так, будто он нарисован один раз на всю форму.</summary>
+        public static void PaintBackdrop(Graphics g, Control c, Rectangle clip)
+        {
+            Form f = c.FindForm();
+            if (f == null || f.ClientSize.Height < 1)
+            {
+                using (var b0 = new SolidBrush(Bg)) g.FillRectangle(b0, clip);
+                return;
+            }
+            Point o = ReferenceEquals(c, f) ? Point.Empty : f.PointToClient(c.PointToScreen(Point.Empty));
+            var full = new Rectangle(-o.X, -o.Y, Math.Max(1, f.ClientSize.Width), Math.Max(1, f.ClientSize.Height));
+            using (var br = new LinearGradientBrush(full, BgTop, BgBottom, LinearGradientMode.Vertical))
+                g.FillRectangle(br, clip);
+        }
+
+        private static void HookBackdrop(Control page)
+        {
+            if (!UsesBackdrop(page) || !HookedPages.Add(page)) return;
+            page.Paint += (s, e) => PaintBackdrop(e.Graphics, page, e.ClipRectangle);
+            page.Disposed += (s, e) => HookedPages.Remove(page);
+        }
+
+        /// <summary>Реальный (непрозрачный) цвет фона за контролом — для рисования скруглений.</summary>
+        public static Color EffectiveBack(Control c)
+        {
+            for (Control p = c.Parent; p != null; p = p.Parent)
+                if (p.BackColor.A == 255) return p.BackColor;
+            return Bg;
+        }
+
+        private static Color PanelColor(Control c, Skin? skin)
+        {
+            Skin s = skin ?? Skin.Bg;
+            var sc = c as ScrollableControl;
+            bool scrolls = sc != null && sc.AutoScroll;     // прокручиваемые панели оставляем непрозрачными
+            if (s == Skin.Bg && !scrolls && UsesBackdrop(c)) return Color.Transparent;
+            return SkinColor(s);
+        }
+
+        private static void SafeBack(Control c, Color col)
+        {
+            try { c.BackColor = col; }
+            catch (ArgumentException) { c.BackColor = Bg; }
+        }
+
+        public static Color Lerp(Color a, Color b, float t)
+        {
+            t = Math.Max(0f, Math.Min(1f, t));
+            return Color.FromArgb(
+                (int)(a.R + (b.R - a.R) * t),
+                (int)(a.G + (b.G - a.G) * t),
+                (int)(a.B + (b.B - a.B) * t));
+        }
 
         private static readonly Font BtnFont = new Font("Segoe UI", 10f, FontStyle.Bold);
         private static readonly Font HeaderFont = new Font("Segoe UI", 15f, FontStyle.Bold);
@@ -81,6 +171,9 @@ namespace GameAccountRental
 
         private static void ThemeControl(Control c)
         {
+            var mtb = c as ModernTextBox;
+            if (mtb != null) { mtb.ApplyColors(); return; }
+
             Skin? skin = c.Tag is Skin ? (Skin?)(Skin)c.Tag : null;
             Button btn = c as Button;
             TextBox tb = c as TextBox;
@@ -111,18 +204,23 @@ namespace GameAccountRental
             {
                 c.BackColor = Bg;
                 c.ForeColor = Text;
+                HookBackdrop(c);
             }
             else if (c is TabControl)
             {
                 c.Invalidate();
             }
+            else if (c is CardPanel)
+            {
+                // карточка рисует себя сама
+            }
             else if (c is TableLayoutPanel || c is FlowLayoutPanel)
             {
-                c.BackColor = skin.HasValue ? SkinColor(skin.Value) : (c.Parent != null ? c.Parent.BackColor : Bg);
+                SafeBack(c, skin.HasValue ? PanelColor(c, skin) : (c.Parent != null ? c.Parent.BackColor : Bg));
             }
             else if (c is Panel)
             {
-                c.BackColor = SkinColor(skin ?? Skin.Bg);
+                SafeBack(c, PanelColor(c, skin));
             }
             else if (c is Label)
             {
@@ -142,7 +240,7 @@ namespace GameAccountRental
         // ======================= КНОПКИ =======================
         public static Button MakeButton(string text, BtnKind kind = BtnKind.Secondary)
         {
-            var b = new Button
+            var b = new ModernButton
             {
                 Text = text,
                 Width = 140,
@@ -167,8 +265,8 @@ namespace GameAccountRental
                 case BtnKind.Danger: normal = Color.FromArgb(192, 57, 43); hover = Color.FromArgb(220, 76, 60); break;
                 case BtnKind.Success: normal = Color.FromArgb(39, 142, 76); hover = Color.FromArgb(52, 168, 92); break;
                 default:
-                    if (IsDarkMode) { normal = Color.FromArgb(62, 62, 66); hover = Color.FromArgb(80, 80, 86); }
-                    else { normal = Color.FromArgb(222, 226, 233); hover = Color.FromArgb(207, 213, 222); fore = Text; }
+                    if (IsDarkMode) { normal = Color.FromArgb(55, 55, 60); hover = Color.FromArgb(72, 72, 78); }
+                    else { normal = Color.FromArgb(214, 219, 228); hover = Color.FromArgb(200, 206, 218); fore = Text; }
                     break;
             }
             b.BackColor = normal;
@@ -190,6 +288,16 @@ namespace GameAccountRental
                 t.BackColor = Surface2;
                 t.ForeColor = Text;
             }
+        }
+
+        public static void StyleInput(ModernTextBox t)
+        {
+            t.ApplyColors();
+        }
+
+        public static void SetPlaceholder(ModernTextBox t, string text)
+        {
+            t.Placeholder = text;
         }
 
         public static void StyleInput(TextBox t)
@@ -301,15 +409,15 @@ namespace GameAccountRental
             {
                 BackColor = Surface,
                 ForeColor = Text,
-                SelectionBackColor = Accent,
+                SelectionBackColor = GridSelection,
                 SelectionForeColor = Color.White,
                 Padding = new Padding(8, 0, 8, 0)
             };
             dgv.AlternatingRowsDefaultCellStyle = new DataGridViewCellStyle
             {
-                BackColor = IsDarkMode ? Color.FromArgb(43, 43, 46) : Color.FromArgb(247, 248, 250),
+                BackColor = IsDarkMode ? Color.FromArgb(36, 36, 36) : Color.FromArgb(247, 248, 250),
                 ForeColor = Text,
-                SelectionBackColor = Accent,
+                SelectionBackColor = GridSelection,
                 SelectionForeColor = Color.White,
                 Padding = new Padding(8, 0, 8, 0)
             };
@@ -317,56 +425,10 @@ namespace GameAccountRental
         }
 
         // ======================= ШАПКА / КАРТОЧКА / СТРОКИ =======================
-        public static Panel MakeHeader(string title, bool showUser)
+        /// <summary>Шапка окна. onLogout != null — справа появляется иконка «Выйти».</summary>
+        public static Panel MakeHeader(string title, bool showUser, Action onLogout = null)
         {
-            var p = new Panel { Dock = DockStyle.Top, Height = 64, BackColor = Surface, Tag = Skin.Surface };
-
-            var lbl = new Label
-            {
-                Text = title,
-                ForeColor = Text,
-                Font = HeaderFont,
-                AutoSize = false,
-                Dock = DockStyle.Fill,
-                TextAlign = ContentAlignment.MiddleLeft,
-                Padding = new Padding(16, 0, 0, 0)
-            };
-            p.Controls.Add(lbl);
-
-            if (showUser && Session.CurrentUser != null)
-            {
-                var user = new Label
-                {
-                    Text = Session.CurrentUser.Login + "  ·  " + Session.CurrentUser.RoleName,
-                    ForeColor = Muted,
-                    Tag = Skin.Muted,
-                    AutoSize = false,
-                    Dock = DockStyle.Right,
-                    Width = 240,
-                    TextAlign = ContentAlignment.MiddleRight,
-                    Padding = new Padding(0, 0, 12, 0)
-                };
-                p.Controls.Add(user);
-            }
-
-            // Тумблер темы (самый правый элемент шапки)
-            var toggleHost = new Panel { Dock = DockStyle.Right, Width = 170, BackColor = Surface, Tag = Skin.Surface };
-            var toggleCaption = new Label
-            {
-                Text = "Тёмная тема",
-                ForeColor = Muted,
-                Tag = Skin.Muted,
-                Dock = DockStyle.Fill,
-                TextAlign = ContentAlignment.MiddleRight,
-                Padding = new Padding(0, 0, 8, 0)
-            };
-            var toggle = new ThemeToggle { Dock = DockStyle.Right };
-            toggleHost.Controls.Add(toggleCaption);   // Fill первым
-            toggleHost.Controls.Add(toggle);          // затем Right
-            p.Controls.Add(toggleHost);
-
-            p.Controls.Add(new Panel { Dock = DockStyle.Left, Width = 4, BackColor = Accent, Tag = Skin.Accent });
-            return p;
+            return new HeaderBar(title, showUser, onLogout);
         }
 
         public static Panel MakeCard(int width)
@@ -438,9 +500,9 @@ namespace GameAccountRental
         }
 
         // ======================= СООБЩЕНИЯ =======================
-        public static void Info(string msg) { MessageBox.Show(msg, "Информация", MessageBoxButtons.OK, MessageBoxIcon.Information); }
-        public static void Warn(string msg) { MessageBox.Show(msg, "Внимание", MessageBoxButtons.OK, MessageBoxIcon.Warning); }
-        public static void Error(string msg) { MessageBox.Show(msg, "Ошибка", MessageBoxButtons.OK, MessageBoxIcon.Error); }
+        public static void Info(string msg) { Dialogs.Message(Form.ActiveForm, msg, "Информация", MessageBoxButtons.OK, MessageBoxIcon.Information); }
+        public static void Warn(string msg) { Dialogs.Message(Form.ActiveForm, msg, "Внимание", MessageBoxButtons.OK, MessageBoxIcon.Warning); }
+        public static void Error(string msg) { Dialogs.Message(Form.ActiveForm, msg, "Ошибка", MessageBoxButtons.OK, MessageBoxIcon.Error); }
 
         // ======================= ДИАЛОГ ВЫБОРА ЧИСЛА =======================
         public static int? PromptNumber(IWin32Window owner, string title, string caption, int min, int max, int def)
@@ -462,7 +524,7 @@ namespace GameAccountRental
                 var btnMinus = MakeButton("−", BtnKind.Secondary);
                 btnMinus.Left = 20; btnMinus.Top = 54; btnMinus.Width = 48; btnMinus.Height = 38;
 
-                var txt = new TextBox { Left = 76, Top = 56, Width = 208, TextAlign = HorizontalAlignment.Center };
+                var txt = new ModernTextBox { Left = 76, Top = 52, Width = 208, TextAlign = HorizontalAlignment.Center };
                 StyleInput(txt);
                 txt.Font = new Font("Segoe UI", 14f);
                 txt.MaxLength = max.ToString().Length;
@@ -519,7 +581,7 @@ namespace GameAccountRental
                 f.CancelButton = cancel;
                 Apply(f);
 
-                return f.ShowDialog(owner) == DialogResult.OK ? result : null;
+                return Dialogs.ShowDimmed(f, owner) == DialogResult.OK ? result : null;
             }
         }
 
@@ -568,7 +630,7 @@ namespace GameAccountRental
             }
         }
 
-        private static GraphicsPath RoundRect(float x, float y, float w, float h, float r)
+        public static GraphicsPath RoundRect(float x, float y, float w, float h, float r)
         {
             float d = r * 2;
             var p = new GraphicsPath();
@@ -580,7 +642,7 @@ namespace GameAccountRental
             return p;
         }
 
-        private static void DrawGamepad(Graphics g, float x, float y, float size, Color body, Color detail)
+        public static void DrawGamepad(Graphics g, float x, float y, float size, Color body, Color detail)
         {
             float s = size / 64f;
             using (var bodyBr = new SolidBrush(body))
@@ -637,7 +699,8 @@ namespace GameAccountRental
         protected override void OnPaint(PaintEventArgs e)
         {
             var g = e.Graphics;
-            g.Clear(Theme.Bg);
+            if (Theme.UsesBackdrop(this)) Theme.PaintBackdrop(g, this, ClientRectangle);
+            else g.Clear(Theme.Bg);
             int bottom = 0;
 
             for (int i = 0; i < TabCount; i++)
@@ -645,8 +708,9 @@ namespace GameAccountRental
                 Rectangle r = GetTabRect(i);
                 bool sel = i == SelectedIndex;
 
-                using (var br = new SolidBrush(sel ? Theme.Surface : Theme.Bg))
-                    g.FillRectangle(br, r);
+                if (sel)
+                    using (var br = new SolidBrush(Theme.Surface))
+                        g.FillRectangle(br, r);
 
                 TextRenderer.DrawText(g, TabPages[i].Text, Font, r,
                     sel ? Theme.Text : Theme.Muted,

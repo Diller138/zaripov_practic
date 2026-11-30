@@ -28,7 +28,7 @@ namespace GameAccountRental
         private Button btnAddGame, btnEditGame, btnDeleteGame;
         private Button btnAddAccount, btnEditAccount, btnDeleteAccount;
         private Button btnToggleUser;
-        private Button btnExportExcel, btnLogout;
+        private Button btnExportExcel;
 
         private static readonly Size ThumbSize = new Size(96, 54);
 
@@ -36,6 +36,7 @@ namespace GameAccountRental
         {
             this.Font = new Font("Segoe UI", 10f);
             this.StartPosition = FormStartPosition.CenterScreen;
+            this.WindowState = FormWindowState.Maximized;
             this.MinimumSize = new Size(800, 600);
             this.Text = "Панель администратора";
 
@@ -50,20 +51,15 @@ namespace GameAccountRental
             btnExportExcel.Width = 260;
             btnExportExcel.Click += BtnExportExcel_Click;
 
-            btnLogout = Theme.MakeButton("Выйти", BtnKind.Danger);
-            btnLogout.Dock = DockStyle.Right;
-            btnLogout.Width = 160;
-            btnLogout.Click += (s, e) => this.Close();
-
             bottom.Controls.Add(btnExportExcel);
-            bottom.Controls.Add(btnLogout);
             this.Controls.Add(bottom);
 
-            this.Controls.Add(Theme.MakeHeader("Панель администратора", true));
+            this.Controls.Add(Theme.MakeHeader("Панель администратора", true, () => this.Close()));
 
             // ---------- Вкладка «Игры» ----------
             var tabGames = MakeTab("Игры");
             dgvGames = MakeGrid();
+            EmptyState.Attach(dgvGames, "Пока нет игр", EmptyIcon.Gamepad);
             dgvGames.RowTemplate.Height = 56;                       // место под миниатюру
             dgvGames.CellFormatting += DgvGames_CellFormatting;     // обложки из ImageCache
             ImageCache.Loaded += OnCoversLoaded;                    // картинка догрузилась — перерисовать
@@ -90,6 +86,7 @@ namespace GameAccountRental
             // ---------- Вкладка «Аккаунты» ----------
             var tabAccounts = MakeTab("Аккаунты");
             dgvAccounts = MakeGrid();
+            EmptyState.Attach(dgvAccounts, "Пока нет аккаунтов", EmptyIcon.Tray);
             dgvAccounts.CellDoubleClick += (s, e) =>
             {
                 if (e.RowIndex >= 0)
@@ -112,6 +109,7 @@ namespace GameAccountRental
             // ---------- Вкладка «Пользователи» ----------
             var tabUsers = MakeTab("Пользователи");
             dgvUsers = MakeGrid();
+            EmptyState.Attach(dgvUsers, "Пока нет пользователей", EmptyIcon.Users);
             dgvUsers.SelectionChanged += (s, e) => UpdateToggleButton();
             tabUsers.Controls.Add(dgvUsers);
             btnToggleUser = Theme.MakeButton("Заблокировать", BtnKind.Danger);
@@ -125,6 +123,7 @@ namespace GameAccountRental
             tabSupport.Controls.Add(new SupportInboxPanel());
             tabs.TabPages.Add(tabSupport);
 
+            Theme.EnableBackdrop(this);
             Theme.Apply(this);
 
             // Загрузка с проверкой просроченных заказов (НОВОЕ)
@@ -312,7 +311,7 @@ namespace GameAccountRental
         {
             using (var f = new FormEditGame(id))
             {
-                if (f.ShowDialog(this) == DialogResult.OK) LoadGames();
+                if (Dialogs.ShowDimmed(f, this) == DialogResult.OK) LoadGames();
             }
         }
 
@@ -320,7 +319,7 @@ namespace GameAccountRental
         {
             using (var f = new FormEditAccount(id))
             {
-                if (f.ShowDialog(this) == DialogResult.OK) LoadAccounts();
+                if (Dialogs.ShowDimmed(f, this) == DialogResult.OK) LoadAccounts();
             }
         }
 
@@ -341,7 +340,7 @@ namespace GameAccountRental
             bool isActive = Convert.ToString(dgvUsers.CurrentRow.Cells["Статус"].Value) == "Активен";
             string action = isActive ? "заблокировать" : "разблокировать";
 
-            if (MessageBox.Show("Вы действительно хотите " + action + " пользователя «" + login + "»?",
+            if (Dialogs.Message(this, "Вы действительно хотите " + action + " пользователя «" + login + "»?",
                     "Подтверждение", MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes) return;
 
             try
@@ -365,7 +364,7 @@ namespace GameAccountRental
         {
             int? id = GetSelectedId(dgvGames);
             if (!id.HasValue) return;
-            if (MessageBox.Show("Удалить выбранную игру?", "Подтверждение",
+            if (Dialogs.Message(this, "Удалить выбранную игру?", "Подтверждение",
                     MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes) return;
 
             try
@@ -397,7 +396,7 @@ namespace GameAccountRental
         {
             int? id = GetSelectedId(dgvAccounts);
             if (!id.HasValue) return;
-            if (MessageBox.Show("Удалить выбранный аккаунт?", "Подтверждение",
+            if (Dialogs.Message(this, "Удалить выбранный аккаунт?", "Подтверждение",
                     MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes) return;
 
             try

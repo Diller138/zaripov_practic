@@ -11,14 +11,15 @@ namespace GameAccountRental
     {
         private const string ConnStr = "Host=localhost;Port=5432;Database=MyDataBase;Username=user1;Password=12345678";
 
-        private TextBox txtSearch;
-        private Button btnSearch, btnRent, btnLogout, btnProfile;
+        private ModernTextBox txtSearch;
+        private Button btnSearch, btnRent, btnProfile;
         private DataGridView dgv;
 
         public FormMain()
         {
             this.Font = new Font("Segoe UI", 10f);
             this.StartPosition = FormStartPosition.CenterScreen;
+            this.WindowState = FormWindowState.Maximized;
             this.MinimumSize = new Size(800, 600);
             this.Text = "Каталог аккаунтов";
 
@@ -37,6 +38,8 @@ namespace GameAccountRental
                 AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill
             };
             Theme.StyleGrid(dgv);
+            EmptyState.Attach(dgv, () => (txtSearch != null && !string.IsNullOrWhiteSpace(txtSearch.Text))
+                ? "Ничего не найдено" : "Пока нет доступных аккаунтов", EmptyIcon.Tray);
 
             // Двойной клик — подробная информация об аккаунте
             dgv.CellDoubleClick += (s, e) =>
@@ -63,31 +66,24 @@ namespace GameAccountRental
             btnRent.Dock = DockStyle.Fill;
             btnRent.Click += BtnRent_Click;
 
-            btnLogout = Theme.MakeButton("Выйти", BtnKind.Danger);
-            btnLogout.Dock = DockStyle.Right;
-            btnLogout.Width = 160;
-            btnLogout.Click += (s, e) => this.Close();
-
             bottom.Controls.Add(btnRent);
-            bottom.Controls.Add(new Panel { Dock = DockStyle.Right, Width = 12 });
-            bottom.Controls.Add(btnLogout);
             this.Controls.Add(bottom);
 
-            var toolbar = new Panel { Dock = DockStyle.Top, Height = 64 };
-            txtSearch = new TextBox { Left = 16, Top = 18, Width = 400 };
+            var toolbar = new Panel { Dock = DockStyle.Top, Height = 72 };
+            txtSearch = new ModernTextBox { Left = 16, Top = 14, Width = 400, Icon = FieldIcon.Search };
             Theme.StyleInput(txtSearch);
             Theme.SetPlaceholder(txtSearch, "Поиск по аккаунту...");
             btnSearch = Theme.MakeButton("Найти", BtnKind.Secondary);
             btnSearch.Left = 428;
             btnSearch.Top = 17;
             btnSearch.Width = 110;
-            btnSearch.Height = 30;
+            btnSearch.Height = 36;
             btnSearch.Click += (s, e) => LoadData();
             toolbar.Controls.Add(txtSearch);
             toolbar.Controls.Add(btnSearch);
 
             // --- КНОПКА ЛИЧНЫЙ КАБИНЕТ ---
-            var profileHost = new Panel { Dock = DockStyle.Right, Width = 220, Padding = new Padding(0, 14, 16, 14) };
+            var profileHost = new Panel { Dock = DockStyle.Right, Width = 220, Padding = new Padding(0, 17, 16, 17) };
             btnProfile = Theme.MakeButton("Личный кабинет", BtnKind.Secondary);
             btnProfile.Dock = DockStyle.Fill;
             btnProfile.Click += (s, e) => OpenProfile();
@@ -97,9 +93,10 @@ namespace GameAccountRental
 
             this.Controls.Add(toolbar);
 
-            this.Controls.Add(Theme.MakeHeader("Каталог аккаунтов", true));
+            this.Controls.Add(Theme.MakeHeader("Каталог аккаунтов", true, () => this.Close()));
             this.AcceptButton = btnSearch;
 
+            Theme.EnableBackdrop(this);
             Theme.Apply(this);
             this.Load += (s, e) => LoadData();
         }
@@ -109,7 +106,7 @@ namespace GameAccountRental
             try
             {
                 using (var f = new FormAccountDetails(accountId))
-                    f.ShowDialog(this);
+                    Dialogs.ShowDimmed(f, this);
                 LoadData();   // статус аккаунта мог измениться после аренды
             }
             catch (Exception ex)
@@ -123,7 +120,7 @@ namespace GameAccountRental
             try
             {
                 using (var f = new FormUserProfile())
-                    f.ShowDialog(this);
+                    Dialogs.ShowDimmed(f, this);
                 LoadData();   // статусы могли измениться
             }
             catch (Exception ex)

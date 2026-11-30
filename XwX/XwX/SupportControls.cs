@@ -294,7 +294,7 @@ namespace GameAccountRental
             var g = e.Graphics;
             bool sel = (e.State & DrawItemState.Selected) == DrawItemState.Selected;
 
-            using (var br = new SolidBrush(sel ? Theme.Accent : BackColor))
+            using (var br = new SolidBrush(sel ? Theme.GridSelection : BackColor))
                 g.FillRectangle(br, e.Bounds);
 
             if (e.Index < 0 || e.Index >= Items.Count) return;
@@ -332,7 +332,7 @@ namespace GameAccountRental
     {
         private readonly int _userId;
         private readonly ChatListBox chat;
-        private readonly TextBox txtMessage;
+        private readonly ModernTextBox txtMessage;
         private readonly Button btnSend;
         private readonly Timer _poll = new Timer { Interval = 5000 };
         private int _lastCount = -1, _lastId = -1;
@@ -358,7 +358,7 @@ namespace GameAccountRental
             replyBar.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 160));
             replyBar.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
 
-            txtMessage = new TextBox { MaxLength = 1000, Anchor = AnchorStyles.Left | AnchorStyles.Right, Margin = new Padding(0, 0, 10, 0) };
+            txtMessage = new ModernTextBox { Icon = FieldIcon.Message, MaxLength = 1000, Anchor = AnchorStyles.Left | AnchorStyles.Right, Margin = new Padding(0, 0, 10, 0) };
             Theme.StyleInput(txtMessage);
             Theme.SetPlaceholder(txtMessage, "Напишите сообщение в поддержку…");
             txtMessage.KeyDown += (s, e) =>
@@ -461,7 +461,7 @@ namespace GameAccountRental
         private readonly ConversationListBox convList;
         private readonly ChatListBox chat;
         private readonly Label lblTitle;
-        private readonly TextBox txtReply;
+        private readonly ModernTextBox txtReply;
         private readonly Button btnReply;
         private readonly Timer _poll = new Timer { Interval = 6000 };
 
@@ -492,7 +492,7 @@ namespace GameAccountRental
             replyBar.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 160));
             replyBar.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
 
-            txtReply = new TextBox { MaxLength = 1000, Anchor = AnchorStyles.Left | AnchorStyles.Right, Margin = new Padding(0, 0, 10, 0) };
+            txtReply = new ModernTextBox { Icon = FieldIcon.Message, MaxLength = 1000, Anchor = AnchorStyles.Left | AnchorStyles.Right, Margin = new Padding(0, 0, 10, 0) };
             Theme.StyleInput(txtReply);
             Theme.SetPlaceholder(txtReply, "Ответ пользователю…");
             txtReply.KeyDown += (s, e) =>

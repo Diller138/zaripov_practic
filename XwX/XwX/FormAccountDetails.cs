@@ -14,6 +14,7 @@ namespace GameAccountRental
         private Label lblLogin, lblPlatform, lblPrice, lblStatus;
         private FlowLayoutPanel flowGames;
         private Label lblGamesCaption;
+        private EmptyStatePanel emptyGames;
         private Button btnRent, btnClose;
 
         public FormAccountDetails(int accountId)
@@ -22,6 +23,7 @@ namespace GameAccountRental
 
             this.Font = new Font("Segoe UI", 10f);
             this.StartPosition = FormStartPosition.CenterParent;
+            this.WindowState = FormWindowState.Maximized;
             this.MinimumSize = new Size(800, 600);
             this.Text = "Информация об аккаунте";
 
@@ -34,7 +36,15 @@ namespace GameAccountRental
                 Padding = new Padding(12, 0, 12, 0),
                 Tag = Skin.Bg
             };
-            this.Controls.Add(flowGames);
+            emptyGames = new EmptyStatePanel(() => "К этому аккаунту пока не привязано ни одной игры", EmptyIcon.Gamepad)
+            {
+                Dock = DockStyle.Fill,
+                Visible = false
+            };
+            var gamesHost = new Panel { Dock = DockStyle.Fill, Tag = Skin.Bg };
+            gamesHost.Controls.Add(flowGames);
+            gamesHost.Controls.Add(emptyGames);
+            this.Controls.Add(gamesHost);
 
             var bottom = new Panel { Dock = DockStyle.Bottom, Height = 70, Padding = new Padding(16, 10, 16, 16) };
 
@@ -97,7 +107,9 @@ namespace GameAccountRental
 
             this.Controls.Add(Theme.MakeHeader("Информация об аккаунте", false));
 
+            Theme.EnableBackdrop(this);
             Theme.Apply(this);
+            this.Load += (s, e) => this.WindowState = FormWindowState.Maximized;
             this.Load += (s, e) => LoadAccount(true);
         }
 
@@ -195,14 +207,8 @@ namespace GameAccountRental
                         }
                     }
 
-                    if (count == 0)
-                        flowGames.Controls.Add(new Label
-                        {
-                            Text = "К этому аккаунту пока не привязано ни одной игры.",
-                            AutoSize = true,
-                            Margin = new Padding(8, 12, 8, 8),
-                            Tag = Skin.Muted
-                        });
+                    flowGames.Visible = count > 0;
+                    emptyGames.Visible = count == 0;
 
                     flowGames.ResumeLayout(true);
                     Theme.ApplyTheme(flowGames);   // перекрасить созданные карточки
@@ -216,19 +222,19 @@ namespace GameAccountRental
 
         private Control MakeGameCard(string title, string genre, string coverUrl)
         {
-            var card = new Panel
+            // карточка с мягкой тенью (внутренняя область 220×206 + поля под тень)
+            var card = new CardPanel
             {
-                Width = 220,
-                Height = 206,
-                Margin = new Padding(8),
-                Tag = Skin.Surface
+                Width = 240,
+                Height = 230,
+                Margin = new Padding(2)
             };
 
             Bitmap ph = Theme.Placeholder(200, 112);
             var pb = new PictureBox
             {
-                Left = 10,
-                Top = 10,
+                Left = 20,
+                Top = 17,
                 Width = 200,
                 Height = 112,
                 SizeMode = PictureBoxSizeMode.Zoom,
@@ -250,8 +256,8 @@ namespace GameAccountRental
 
             var lblTitle = new Label
             {
-                Left = 10,
-                Top = 130,
+                Left = 20,
+                Top = 137,
                 Width = 200,
                 Height = 26,
                 Text = title,
@@ -260,8 +266,8 @@ namespace GameAccountRental
             };
             var lblGenre = new Label
             {
-                Left = 10,
-                Top = 158,
+                Left = 20,
+                Top = 165,
                 Width = 200,
                 Height = 22,
                 Text = genre,
