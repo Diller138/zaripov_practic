@@ -25,10 +25,10 @@ namespace GameAccountRental
             this.StartPosition = FormStartPosition.CenterParent;
             this.WindowState = FormWindowState.Maximized;
             this.MinimumSize = new Size(800, 600);
-            this.Text = "Информация об аккаунте";
+            this.Text = "";   // заголовок показывает кастомная шапка
 
             // Fill -> Bottom -> Top (в порядке «снизу вверх»)
-            flowGames = new FlowLayoutPanel
+            flowGames = new BufferedFlowPanel
             {
                 Dock = DockStyle.Fill,
                 AutoScroll = true,
@@ -111,6 +111,20 @@ namespace GameAccountRental
             Theme.Apply(this);
             this.Load += (s, e) => this.WindowState = FormWindowState.Maximized;
             this.Load += (s, e) => LoadAccount(true);
+
+            ImageCache.Loaded += OnCoversLoaded;                       // картинка догрузилась — подставить в карточку
+            this.FormClosed += (s, e) => ImageCache.Loaded -= OnCoversLoaded;
+        }
+
+        private void OnCoversLoaded()
+        {
+            if (IsDisposed) return;
+            foreach (Control card in flowGames.Controls)
+                foreach (Control c in card.Controls)
+                {
+                    var pb = c as PictureBox;
+                    if (pb != null && pb.Tag is string) pb.Image = ImageCache.Get((string)pb.Tag, pb.Size);
+                }
         }
 
         private static Label MakeValue()
@@ -230,7 +244,6 @@ namespace GameAccountRental
                 Margin = new Padding(2)
             };
 
-            Bitmap ph = Theme.Placeholder(200, 112);
             var pb = new PictureBox
             {
                 Left = 20,
@@ -238,21 +251,9 @@ namespace GameAccountRental
                 Width = 200,
                 Height = 112,
                 SizeMode = PictureBoxSizeMode.Zoom,
-                InitialImage = ph,
-                ErrorImage = ph
+                Tag = coverUrl ?? ""
             };
-
-            Uri uri;
-            if (Uri.TryCreate(coverUrl, UriKind.Absolute, out uri) &&
-                (uri.Scheme == Uri.UriSchemeHttp || uri.Scheme == Uri.UriSchemeHttps))
-            {
-                try { pb.LoadAsync(uri.ToString()); }
-                catch { pb.Image = ph; }
-            }
-            else
-            {
-                pb.Image = ph;
-            }
+            pb.Image = ImageCache.Get(coverUrl, pb.Size);   // из кэша мгновенно — без «белых квадратов» при прокрутке
 
             var lblTitle = new Label
             {

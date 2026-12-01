@@ -24,7 +24,7 @@ namespace GameAccountRental
             this.StartPosition = FormStartPosition.CenterParent;
             this.WindowState = FormWindowState.Maximized;
             this.MinimumSize = new Size(800, 600);
-            this.Text = "Личный кабинет";
+            this.Text = "";   // заголовок показывает кастомная шапка
 
             // Fill -> Bottom -> Top
             tabs = new ThemedTabControl { Dock = DockStyle.Fill };
@@ -80,6 +80,11 @@ namespace GameAccountRental
             chat = new SupportChatPanel(Convert.ToInt32(Session.CurrentUser.Id));
             tabSupport.Controls.Add(chat);
             tabs.TabPages.Add(tabSupport);
+
+            // ---------- Вкладка «Настройки» (аватарка и email) ----------
+            var tabSettings = MakeTab("Настройки");
+            tabSettings.Controls.Add(new ProfileSettingsPanel());
+            tabs.TabPages.Add(tabSettings);
 
             Theme.EnableBackdrop(this);
             Theme.Apply(this);

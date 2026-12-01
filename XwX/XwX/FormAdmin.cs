@@ -38,7 +38,7 @@ namespace GameAccountRental
             this.StartPosition = FormStartPosition.CenterScreen;
             this.WindowState = FormWindowState.Maximized;
             this.MinimumSize = new Size(800, 600);
-            this.Text = "Панель администратора";
+            this.Text = "";   // заголовок показывает кастомная шапка
 
             // Fill -> Bottom -> Top
             tabs = new ThemedTabControl { Dock = DockStyle.Fill };

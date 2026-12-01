@@ -66,17 +66,12 @@ namespace GameAccountRental
     /// </summary>
     public class HeaderBar : Panel
     {
-        private static readonly Color[] AvatarColors =
-        {
-            Color.FromArgb(0, 122, 204), Color.FromArgb(138, 92, 246), Color.FromArgb(39, 142, 76),
-            Color.FromArgb(214, 120, 40), Color.FromArgb(200, 60, 110)
-        };
-
         private readonly string _title;
         private readonly bool _showUser;
         private readonly ThemeToggle _toggle = new ThemeToggle();
         private readonly IconButton _logout;
         private Rectangle _userRect = Rectangle.Empty;
+        private Image _photo;
         private int _titleRight;
         private static readonly Font TitleFont = new Font("Segoe UI", 14.5f, FontStyle.Bold);
         private static readonly Font NameFont = new Font("Segoe UI", 10f, FontStyle.Bold);
@@ -95,6 +90,12 @@ namespace GameAccountRental
 
             Controls.Add(_toggle);
 
+            if (_showUser)
+            {
+                _photo = AvatarStore.Load(Session.CurrentUser.AvatarPath);
+                Session.UserChanged += OnUserChanged;
+            }
+
             if (onLogout != null)
             {
                 _logout = new IconButton { Hint = "Выйти из аккаунта" };
@@ -102,6 +103,25 @@ namespace GameAccountRental
                 Controls.Add(_logout);
             }
             DoLayout();
+        }
+
+        private void OnUserChanged(object sender, EventArgs e)
+        {
+            if (IsDisposed || Session.CurrentUser == null) return;
+            if (_photo != null) _photo.Dispose();
+            _photo = AvatarStore.Load(Session.CurrentUser.AvatarPath);
+            DoLayout();
+            Invalidate();
+        }
+
+        protected override void Dispose(bool disposing)
+        {
+            if (disposing)
+            {
+                Session.UserChanged -= OnUserChanged;
+                if (_photo != null) _photo.Dispose();
+            }
+            base.Dispose(disposing);
         }
 
         private static string RoleTitle(string role)
@@ -179,14 +199,27 @@ namespace GameAccountRental
             {
                 string login = Session.CurrentUser.Login ?? "?";
                 var circle = new Rectangle(_userRect.Left, _userRect.Top, 38, 38);
-                Color c = AvatarColors[Math.Abs(login.GetHashCode()) % AvatarColors.Length];
-                using (var br = new SolidBrush(c))
-                    g.FillEllipse(br, circle);
-                // TODO: если у пользователя будет фото — рисовать его в круге через GraphicsPath-клип
-                string letter = login.Length > 0 ? login.Substring(0, 1).ToUpper() : "?";
-                using (var f = new Font("Segoe UI", 13f, FontStyle.Bold))
-                    TextRenderer.DrawText(g, letter, f, circle, Color.White,
-                        TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding);
+                if (_photo != null)
+                {
+                    g.InterpolationMode = InterpolationMode.HighQualityBicubic;
+                    var state = g.Save();
+                    using (var clip = new GraphicsPath())
+                    {
+                        clip.AddEllipse(circle);
+                        g.SetClip(clip);
+                    }
+                    g.DrawImage(_photo, circle);
+                    g.Restore(state);
+                }
+                else
+                {
+                    using (var br = new SolidBrush(AvatarStore.ColorFor(login)))
+                        g.FillEllipse(br, circle);
+                    string letter = login.Length > 0 ? login.Substring(0, 1).ToUpper() : "?";
+                    using (var f = new Font("Segoe UI", 13f, FontStyle.Bold))
+                        TextRenderer.DrawText(g, letter, f, circle, Color.White,
+                            TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding);
+                }
 
                 int tx = circle.Right + 10;
                 TextRenderer.DrawText(g, login, NameFont, new Point(tx, _userRect.Top - 1), Theme.Text,

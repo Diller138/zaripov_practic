@@ -21,7 +21,7 @@ namespace GameAccountRental
             this.StartPosition = FormStartPosition.CenterScreen;
             this.WindowState = FormWindowState.Maximized;
             this.MinimumSize = new Size(800, 600);
-            this.Text = "Каталог аккаунтов";
+            this.Text = "";   // заголовок показывает кастомная шапка
 
             // Порядок добавления: Fill -> Bottom -> Top (последний Top окажется выше всех)
             var gridHost = new Panel { Dock = DockStyle.Fill, Padding = new Padding(16, 4, 16, 4) };

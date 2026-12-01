@@ -19,6 +19,7 @@ namespace GameAccountRental
         public string RoleName { get; set; }   // admin / manager / user
         public DateTime CreatedAt { get; set; }
         public bool IsActive { get; set; }     // false = пользователь заблокирован
+        public string AvatarPath { get; set; } // относительный путь к аватарке (колонка users.avatar_path)
     }
 
     /// <summary>
@@ -39,6 +40,15 @@ namespace GameAccountRental
     public static class Session
     {
         public static UserInfo CurrentUser { get; set; }
+
+        /// <summary>Срабатывает после изменения профиля (email/аватарка) — шапки окон обновляются.</summary>
+        public static event EventHandler UserChanged;
+
+        public static void RaiseUserChanged()
+        {
+            EventHandler h = UserChanged;
+            if (h != null) h(null, EventArgs.Empty);
+        }
     }
 
     /// <summary>
@@ -58,15 +68,84 @@ namespace GameAccountRental
             return new NpgsqlConnection(ConnectionString);
         }
 
+        private static bool? _hasAvatarColumn;
+
+        /// <summary>Есть ли колонка users.avatar_path (при первом обращении пытается её создать).</summary>
+        public static bool HasAvatarColumn
+        {
+            get
+            {
+                if (_hasAvatarColumn.HasValue) return _hasAvatarColumn.Value;
+                try
+                {
+                    using (var conn = CreateConnection())
+                    {
+                        conn.Open();
+                        using (var cmd = new NpgsqlCommand("ALTER TABLE users ADD COLUMN IF NOT EXISTS avatar_path text", conn))
+                            cmd.ExecuteNonQuery();
+                    }
+                    _hasAvatarColumn = true;
+                }
+                catch
+                {
+                    bool exists = false;
+                    try
+                    {
+                        using (var conn = CreateConnection())
+                        {
+                            conn.Open();
+                            using (var cmd = new NpgsqlCommand(
+                                "SELECT 1 FROM information_schema.columns WHERE table_name = 'users' AND column_name = 'avatar_path'", conn))
+                                exists = cmd.ExecuteScalar() != null;
+                        }
+                    }
+                    catch { }
+                    _hasAvatarColumn = exists;
+                }
+                return _hasAvatarColumn.Value;
+            }
+        }
+
+        private static string AvatarSelect()
+        {
+            return HasAvatarColumn ? "u.avatar_path" : "NULL::text AS avatar_path";
+        }
+
+        /// <summary>
+        /// Сохраняет email и аватарку пользователя. Возвращает false, если аватарку сохранить нельзя
+        /// (нет колонки avatar_path) — email при этом всё равно обновляется.
+        /// </summary>
+        public static bool UpdateUserProfile(int userId, string email, string avatarPath)
+        {
+            bool withAvatar = HasAvatarColumn;
+            using (var conn = CreateConnection())
+            {
+                conn.Open();
+                string sql = withAvatar
+                    ? "UPDATE users SET email = @e, avatar_path = @a WHERE id = @id"
+                    : "UPDATE users SET email = @e WHERE id = @id";
+                using (var cmd = new NpgsqlCommand(sql, conn))
+                {
+                    cmd.Parameters.AddWithValue("@e", email);
+                    if (withAvatar)
+                        cmd.Parameters.Add(new NpgsqlParameter("@a", NpgsqlDbType.Text) { Value = (object)avatarPath ?? DBNull.Value });
+                    cmd.Parameters.AddWithValue("@id", userId);
+                    cmd.ExecuteNonQuery();
+                }
+            }
+            return withAvatar;
+        }
+
         /// <summary>
         /// Возвращает пользователя по логину вместе с названием роли.
         /// Если пользователь не найден — возвращает null.
         /// </summary>
         public static UserInfo GetUserByLogin(string login)
         {
-            const string sql = @"
+            string sql = @"
                 SELECT u.id, u.login, u.password_hash, u.email,
-                       u.role_id, r.name AS role_name, u.created_at, u.is_active
+                       u.role_id, r.name AS role_name, u.created_at, u.is_active,
+                       " + AvatarSelect() + @"
                 FROM users u
                 JOIN role r ON r.id = u.role_id
                 WHERE u.login = @login";
@@ -96,7 +175,10 @@ namespace GameAccountRental
                             RoleId = reader.GetInt32(reader.GetOrdinal("role_id")),
                             RoleName = reader.GetString(reader.GetOrdinal("role_name")),
                             CreatedAt = reader.GetDateTime(reader.GetOrdinal("created_at")),
-                            IsActive = reader.GetBoolean(reader.GetOrdinal("is_active"))
+                            IsActive = reader.GetBoolean(reader.GetOrdinal("is_active")),
+                            AvatarPath = reader.IsDBNull(reader.GetOrdinal("avatar_path"))
+                                ? null
+                                : reader.GetString(reader.GetOrdinal("avatar_path"))
                         };
                     }
                 }

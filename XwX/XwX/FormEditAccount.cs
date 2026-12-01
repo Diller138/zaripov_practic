@@ -13,21 +13,13 @@ namespace GameAccountRental
         private const string ConnStr = "Host=localhost;Port=5432;Database=MyDataBase;Username=user1;Password=12345678";
 
         private ModernTextBox txtId, txtAccLogin, txtAccPassword, txtGameSearch;
-        private NumericUpDown numPrice;
-        private ComboBox cmbStatus, cmbPlatform;
-        private CheckedListBox checkedListGames;
+        private ModernNumeric numPrice;
+        private ModernComboBox cmbStatus, cmbPlatform;
+        private GameCardGrid gameGrid;
         private Button btnSave, btnSelectAll, btnSelectNone;
 
         private DataTable allGames;                        // id, name, platform_id
         private readonly HashSet<int> checkedIds = new HashSet<int>();
-        private bool populating;
-
-        private class GameItem
-        {
-            public int Id;
-            public string Name;
-            public override string ToString() { return Name; }
-        }
 
         public FormEditAccount(int? accountId = null)
         {
@@ -35,11 +27,12 @@ namespace GameAccountRental
             this.StartPosition = FormStartPosition.CenterParent;
             this.MinimumSize = new Size(800, 600);
             this.ClientSize = new Size(900, 700);
-            this.Text = accountId.HasValue ? "Редактирование аккаунта" : "Новый аккаунт";
+            string title = accountId.HasValue ? "Редактирование аккаунта" : "Новый аккаунт";
+            this.Text = "";   // заголовок показывает кастомная шапка
 
             var host = new Panel { Dock = DockStyle.Fill };
             this.Controls.Add(host);
-            this.Controls.Add(Theme.MakeHeader(this.Text, false));
+            this.Controls.Add(Theme.MakeHeader(title, false));
 
             // Карточка тянется по высоте, ширина ограничена
             var card = Theme.MakeCard(680);
@@ -68,7 +61,7 @@ namespace GameAccountRental
             txtId = new ModernTextBox { ReadOnly = true };
             txtAccLogin = new ModernTextBox();
             txtAccPassword = new ModernTextBox();
-            numPrice = new NumericUpDown
+            numPrice = new ModernNumeric
             {
                 DecimalPlaces = 2,
                 Minimum = 0,
@@ -78,8 +71,8 @@ namespace GameAccountRental
                 TextAlign = HorizontalAlignment.Right,
                 MinimumSize = new Size(260, 0)
             };
-            cmbStatus = new ComboBox();
-            cmbPlatform = new ComboBox();
+            cmbStatus = new ModernComboBox();
+            cmbPlatform = new ModernComboBox();
 
             Theme.StyleInput(txtId);
             Theme.StyleInput(txtAccLogin);
@@ -97,9 +90,12 @@ namespace GameAccountRental
             Theme.AddRow(table, "Платформа", cmbPlatform);
 
             // ---- блок «Игры»: поиск + кнопки + список ----
-            checkedListGames = new CheckedListBox { CheckOnClick = true, IntegralHeight = false, Dock = DockStyle.Fill };
-            checkedListGames.ItemCheck += CheckedListGames_ItemCheck;
-            Theme.StyleCheckedList(checkedListGames);
+            gameGrid = new GameCardGrid { Dock = DockStyle.Fill };
+            gameGrid.ItemToggled += it =>
+            {
+                if (it.Checked) checkedIds.Add(it.Id);
+                else checkedIds.Remove(it.Id);
+            };
 
             txtGameSearch = new ModernTextBox { Icon = FieldIcon.Search };
             Theme.StyleInput(txtGameSearch);
@@ -108,8 +104,8 @@ namespace GameAccountRental
 
             btnSelectAll = Theme.MakeButton("Выделить все", BtnKind.Secondary);
             btnSelectNone = Theme.MakeButton("Снять выделение", BtnKind.Secondary);
-            btnSelectAll.Click += (s, e) => SetAllChecked(true);
-            btnSelectNone.Click += (s, e) => SetAllChecked(false);
+            btnSelectAll.Click += (s, e) => gameGrid.SetAllChecked(true);
+            btnSelectNone.Click += (s, e) => gameGrid.SetAllChecked(false);
 
             var gamesToolbar = new TableLayoutPanel
             {
@@ -132,7 +128,7 @@ namespace GameAccountRental
             gamesToolbar.Controls.Add(btnSelectNone, 2, 0);
 
             var gamesPanel = new Panel { Dock = DockStyle.Fill, Tag = Skin.Surface };
-            gamesPanel.Controls.Add(checkedListGames);   // Fill первым
+            gamesPanel.Controls.Add(gameGrid);   // Fill первым
             gamesPanel.Controls.Add(gamesToolbar);       // затем Top
 
             var lblGames = Theme.MakeCaption("Игры");
@@ -190,7 +186,7 @@ namespace GameAccountRental
                 cmbPlatform.DisplayMember = "name";
                 cmbPlatform.ValueMember = "id";
 
-                allGames = Query("SELECT id, title AS name, platform_id FROM game ORDER BY title");
+                allGames = Query("SELECT id, title AS name, platform_id, cover_url FROM game ORDER BY title");
             }
             catch (Exception ex) { Theme.Error(ex.Message); }
         }
@@ -237,7 +233,7 @@ namespace GameAccountRental
             catch (Exception ex) { Theme.Error(ex.Message); }
         }
 
-        // ---------- список игр: фильтр по платформе + поиск ----------
+        // ---------- сетка игр: фильтр по платформе + поиск ----------
 
         private void RefreshGames()
         {
@@ -246,51 +242,23 @@ namespace GameAccountRental
             int platformId = Convert.ToInt32(cmbPlatform.SelectedValue);
             string q = (txtGameSearch == null ? "" : txtGameSearch.Text.Trim()).ToLowerInvariant();
 
-            populating = true;
-            checkedListGames.BeginUpdate();
-            try
+            var list = new List<GameCardGrid.GameItem>();
+            foreach (DataRow row in allGames.Select("platform_id = " + platformId))
             {
-                checkedListGames.Items.Clear();
-                foreach (DataRow row in allGames.Select("platform_id = " + platformId))
+                string name = Convert.ToString(row["name"]);
+                if (q.Length > 0 && name.ToLowerInvariant().IndexOf(q, StringComparison.Ordinal) < 0)
+                    continue;
+
+                int gid = Convert.ToInt32(row["id"]);
+                list.Add(new GameCardGrid.GameItem
                 {
-                    string name = Convert.ToString(row["name"]);
-                    if (q.Length > 0 && name.ToLowerInvariant().IndexOf(q, StringComparison.Ordinal) < 0)
-                        continue;
-
-                    int gid = Convert.ToInt32(row["id"]);
-                    checkedListGames.Items.Add(new GameItem { Id = gid, Name = name }, checkedIds.Contains(gid));
-                }
+                    Id = gid,
+                    Name = name,
+                    CoverUrl = row["cover_url"] == DBNull.Value ? "" : Convert.ToString(row["cover_url"]),
+                    Checked = checkedIds.Contains(gid)
+                });
             }
-            finally
-            {
-                checkedListGames.EndUpdate();
-                populating = false;
-            }
-        }
-
-        private void CheckedListGames_ItemCheck(object sender, ItemCheckEventArgs e)
-        {
-            if (populating) return;
-            var item = (GameItem)checkedListGames.Items[e.Index];
-            if (e.NewValue == CheckState.Checked) checkedIds.Add(item.Id);
-            else checkedIds.Remove(item.Id);
-        }
-
-        /// <summary>Выделить / снять выделение со всех игр, которые сейчас видны в списке (с учётом поиска).</summary>
-        private void SetAllChecked(bool value)
-        {
-            populating = true;
-            try
-            {
-                for (int i = 0; i < checkedListGames.Items.Count; i++)
-                {
-                    var item = (GameItem)checkedListGames.Items[i];
-                    checkedListGames.SetItemChecked(i, value);
-                    if (value) checkedIds.Add(item.Id);
-                    else checkedIds.Remove(item.Id);
-                }
-            }
-            finally { populating = false; }
+            gameGrid.SetItems(list);
         }
 
         // ---------- сохранение ----------

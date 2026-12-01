@@ -142,12 +142,33 @@ namespace GameAccountRental
             ApplyTheme(f);
         }
 
+        [DllImport("user32.dll")]
+        private static extern bool LockWindowUpdate(IntPtr hWnd);
+        [DllImport("user32.dll")]
+        private static extern bool RedrawWindow(IntPtr hWnd, IntPtr lprc, IntPtr hrgn, uint flags);
+
         public static void ApplyTheme(Control root)
         {
+            // Пока идёт перекраска, окно «заморожено»: пользователь видит только готовый результат,
+            // а не поочерёдное перекрашивание элементов сверху вниз.
+            bool locked = false;
+            Form f = root as Form;
+            if (f != null && f.IsHandleCreated && f.Visible)
+                locked = LockWindowUpdate(f.Handle);
+
             root.SuspendLayout();
-            ThemeControl(root);
-            root.ResumeLayout(true);
-            root.Invalidate(true);
+            try
+            {
+                ThemeControl(root);
+            }
+            finally
+            {
+                root.ResumeLayout(true);
+                if (locked) LockWindowUpdate(IntPtr.Zero);
+                root.Invalidate(true);
+                if (root.IsHandleCreated)   // INVALIDATE | ERASE | ALLCHILDREN | UPDATENOW
+                    RedrawWindow(root.Handle, IntPtr.Zero, IntPtr.Zero, 0x0001 | 0x0004 | 0x0080 | 0x0100);
+            }
         }
 
         public static T Mark<T>(T c, Skin skin) where T : Control
@@ -190,6 +211,11 @@ namespace GameAccountRental
             else if (tb != null)
             {
                 StyleTextColors(tb);
+            }
+            else if (c is ModernComboBox)
+            {
+                c.BackColor = InputBg;
+                c.ForeColor = Text;
             }
             else if (c is ComboBox || c is NumericUpDown || c is ListBox)
             {
@@ -312,8 +338,13 @@ namespace GameAccountRental
             c.DropDownStyle = ComboBoxStyle.DropDownList;
             c.FlatStyle = FlatStyle.Flat;
             c.Font = InputFont;
-            c.BackColor = Surface2;
+            c.BackColor = c is ModernComboBox ? InputBg : Surface2;
             c.ForeColor = Text;
+        }
+
+        public static void StyleNumeric(ModernNumeric n)
+        {
+            n.ApplyColors();
         }
 
         public static void StyleNumeric(NumericUpDown n)

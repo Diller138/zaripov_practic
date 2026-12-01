@@ -67,7 +67,7 @@ namespace GameAccountRental
     public enum FieldIcon { None, User, Lock, Search, Mail, Message }
 
     /// <summary>Внутренний TextBox, который сам рисует плейсхолдер нужным цветом.</summary>
-    internal class CueTextBox : TextBox
+    public class CueTextBox : TextBox
     {
         public string Cue = "";
         public Color CueColor = Color.Gray;
@@ -90,6 +90,7 @@ namespace GameAccountRental
         private readonly Timer _anim = new Timer { Interval = 15 };
         private float _focusT;
         private FieldIcon _icon = FieldIcon.None;
+        private int _rightReserve;
 
         public ModernTextBox()
         {
@@ -150,12 +151,24 @@ namespace GameAccountRental
         }
 
         // ---------- раскладка ----------
-        private void LayoutInner()
+        /// <summary>Внутренний TextBox (для наследников).</summary>
+        protected CueTextBox Inner { get { return _tb; } }
+
+        /// <summary>Место справа, зарезервированное под элементы наследника (например, стрелки).</summary>
+        protected int RightReserve
+        {
+            get { return _rightReserve; }
+            set { _rightReserve = value; LayoutInner(); }
+        }
+
+        protected virtual void PaintExtra(Graphics g) { }
+
+        protected void LayoutInner()
         {
             if (_tb == null) return;
             int left = _icon == FieldIcon.None ? Padding.Left : 12 + 16 + 10;
             int h = _tb.PreferredHeight;
-            _tb.SetBounds(left, Math.Max(0, (Height - h) / 2), Math.Max(10, Width - left - Padding.Right), h);
+            _tb.SetBounds(left, Math.Max(0, (Height - h) / 2), Math.Max(10, Width - left - Padding.Right - _rightReserve), h);
         }
 
         protected override void OnResize(EventArgs e) { base.OnResize(e); LayoutInner(); }
@@ -186,6 +199,8 @@ namespace GameAccountRental
 
             if (_icon != FieldIcon.None)
                 DrawIcon(g, _icon, 12f, (Height - 16f) / 2f, Theme.Lerp(Theme.Muted, Theme.Accent, _focusT));
+
+            PaintExtra(g);
         }
 
         private static void DrawIcon(Graphics g, FieldIcon kind, float x, float y, Color color)

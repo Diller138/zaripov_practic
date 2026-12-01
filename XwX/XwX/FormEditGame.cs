@@ -18,7 +18,7 @@ namespace GameAccountRental
         };
 
         private ModernTextBox txtId, txtTitle, txtCoverUrl;
-        private ComboBox cmbGenre, cmbPlatform;
+        private ModernComboBox cmbGenre, cmbPlatform;
         private Button btnSave;
 
         public FormEditGame(int? gameId = null)
@@ -26,11 +26,12 @@ namespace GameAccountRental
             this.Font = new Font("Segoe UI", 10f);
             this.StartPosition = FormStartPosition.CenterParent;
             this.MinimumSize = new Size(800, 600);
-            this.Text = gameId.HasValue ? "Редактирование игры" : "Новая игра";
+            string title = gameId.HasValue ? "Редактирование игры" : "Новая игра";
+            this.Text = "";   // заголовок показывает кастомная шапка
 
             var host = new Panel { Dock = DockStyle.Fill };
             this.Controls.Add(host);
-            this.Controls.Add(Theme.MakeHeader(this.Text, false));
+            this.Controls.Add(Theme.MakeHeader(title, false));
 
             var card = Theme.MakeCard(440);
             host.Controls.Add(card);
@@ -47,9 +48,9 @@ namespace GameAccountRental
 
             txtId = new ModernTextBox { ReadOnly = true };   // ID менять нельзя — серое, неактивное поле
             txtTitle = new ModernTextBox();
-            cmbGenre = new ComboBox();
+            cmbGenre = new ModernComboBox();
             txtCoverUrl = new ModernTextBox();
-            cmbPlatform = new ComboBox();
+            cmbPlatform = new ModernComboBox();
 
             Theme.StyleInput(txtId);
             Theme.StyleInput(txtTitle);

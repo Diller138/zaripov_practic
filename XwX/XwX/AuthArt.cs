@@ -32,7 +32,7 @@ namespace GameAccountRental
         };
 
         public string Headline = "Играй больше.\nПлати меньше.";
-        public string Tagline = "Тысячи игровых аккаунтов в аренду — быстро и безопасно.";
+        public string Tagline = "сотни игровых аккаунтов в аренду — быстро и безопасно.";
 
         public AuthArtPanel()
         {
@@ -89,3 +89,4 @@ namespace GameAccountRental
         }
     }
 }
+2ёйц    1-
