@@ -1,5 +1,6 @@
 ﻿using Npgsql;
 using System;
+using System.Collections.Generic;
 using System.Data;
 using System.Drawing;
 using System.Windows.Forms;
@@ -11,8 +12,12 @@ namespace GameAccountRental
         private const string ConnStr = "Host=localhost;Port=5432;Database=MyDataBase;Username=user1;Password=12345678";
 
         private ThemedTabControl tabs;
-        private Button btnRefresh, btnAccept, btnIssue, btnReject;
+        private RefreshButton btnRefresh;
+        private SegmentedControl segStatus;
+        private ModernComboBox cmbDate, cmbSort;
         private DataGridView dgv;
+        private OrderActionsColumn actions;
+        private bool ready;
 
         public FormManager()
         {
@@ -22,7 +27,7 @@ namespace GameAccountRental
             this.MinimumSize = new Size(800, 600);
             this.Text = "";   // заголовок показывает кастомная шапка
 
-            // Fill -> Bottom -> Top
+            // Fill -> Top
             tabs = new ThemedTabControl { Dock = DockStyle.Fill };
             this.Controls.Add(tabs);
 
@@ -43,27 +48,45 @@ namespace GameAccountRental
                 AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill
             };
             Theme.StyleGrid(dgv);
-            EmptyState.Attach(dgv, "Пока нет заказов", EmptyIcon.Document);
+            EmptyState.Attach(dgv, () => FiltersAreDefault() ? "Пока нет заказов" : "Нет заказов по выбранным фильтрам",
+                              EmptyIcon.Document);
             tabOrders.Controls.Add(dgv);           // Fill первым
 
+            // inline-кнопки «Принять / Выдать / Отклонить» прямо в строке
+            actions = new OrderActionsColumn(dgv);
+            actions.ActionClicked += OnOrderAction;
+
+            // панель фильтров
             var toolbar = new FlowLayoutPanel
             {
                 Dock = DockStyle.Top,
-                Height = 56,
-                Padding = new Padding(0, 6, 0, 6)
+                Height = 64,
+                Padding = new Padding(0, 10, 0, 10),
+                WrapContents = false
             };
-            btnRefresh = Theme.MakeButton("Обновить", BtnKind.Secondary);
-            btnAccept = Theme.MakeButton("Принять", BtnKind.Primary);
-            btnIssue = Theme.MakeButton("Выдать", BtnKind.Success);
-            btnReject = Theme.MakeButton("Отклонить", BtnKind.Danger);
+
+            btnRefresh = new RefreshButton { Hint = "Обновить", Margin = new Padding(0, 0, 14, 0) };
             btnRefresh.Click += (s, e) => LoadData();
-            btnAccept.Click += (s, e) => ChangeStatus("принят", "создан");
-            btnIssue.Click += (s, e) => ChangeStatus("выдан", "принят");
-            btnReject.Click += BtnReject_Click;
+
+            segStatus = new SegmentedControl { Margin = new Padding(0, 0, 16, 0) };
+            segStatus.SetItems("Все", "Новые", "В работе");
+            segStatus.SelectedIndexChanged += (s, e) => LoadData();
+
+            cmbDate = new ModernComboBox { Width = 190, Margin = new Padding(0, 0, 12, 0) };
+            cmbDate.Items.AddRange(new object[] { "За всё время", "Сегодня", "За неделю", "За месяц" });
+            cmbSort = new ModernComboBox { Width = 290 };
+            cmbSort.Items.AddRange(new object[] { "Сначала по статусу, затем по дате", "Сначала новые", "Сначала старые" });
+            Theme.StyleCombo(cmbDate);
+            Theme.StyleCombo(cmbSort);
+            cmbDate.SelectedIndex = 0;
+            cmbSort.SelectedIndex = 0;
+            cmbDate.SelectedIndexChanged += (s, e) => LoadData();
+            cmbSort.SelectedIndexChanged += (s, e) => LoadData();
+
             toolbar.Controls.Add(btnRefresh);
-            toolbar.Controls.Add(btnAccept);
-            toolbar.Controls.Add(btnIssue);
-            toolbar.Controls.Add(btnReject);
+            toolbar.Controls.Add(segStatus);
+            toolbar.Controls.Add(cmbDate);
+            toolbar.Controls.Add(cmbSort);
             tabOrders.Controls.Add(toolbar);
 
             tabs.TabPages.Add(tabOrders);
@@ -73,12 +96,18 @@ namespace GameAccountRental
             tabSupport.Controls.Add(new SupportInboxPanel());
             tabs.TabPages.Add(tabSupport);
 
+            // ---------- Вкладка «Настройки» (аватарка, логин, email, пароль) ----------
+            var tabSettings = MakeTab("Настройки");
+            tabSettings.Controls.Add(new ProfileSettingsPanel());
+            tabs.TabPages.Add(tabSettings);
+
             Theme.EnableBackdrop(this);
             Theme.Apply(this);
 
             this.Load += (s, e) =>
             {
                 OrderMaintenance.CheckExpiredOrders();   // завершаем просроченные аренды и меняем пароли
+                ready = true;
                 LoadData();
             };
         }
@@ -94,11 +123,34 @@ namespace GameAccountRental
             };
         }
 
+        private bool FiltersAreDefault()
+        {
+            return segStatus == null || (segStatus.SelectedIndex == 0 && cmbDate.SelectedIndex == 0);
+        }
+
+        // ---------- загрузка: показываем ВСЕ заказы (по фильтрам), заказ не «уезжает» после смены статуса ----------
+
         private void LoadData()
         {
+            if (!ready) return;
             try
             {
-                const string sql =
+                var where = new List<string>();
+                if (segStatus.SelectedIndex == 1) where.Add("s.name = 'создан'");
+                else if (segStatus.SelectedIndex == 2) where.Add("s.name IN ('принят', 'выдан')");
+
+                DateTime? from = null;
+                if (cmbDate.SelectedIndex == 1) from = DateTime.Today;
+                else if (cmbDate.SelectedIndex == 2) from = DateTime.Today.AddDays(-6);
+                else if (cmbDate.SelectedIndex == 3) from = DateTime.Today.AddMonths(-1);
+                if (from.HasValue) where.Add("o.created_at >= @from");
+
+                const string rank = "CASE s.name WHEN 'создан' THEN 0 WHEN 'принят' THEN 1 WHEN 'выдан' THEN 2 ELSE 3 END";
+                string order = cmbSort.SelectedIndex == 1 ? "o.created_at DESC, o.id DESC"
+                             : cmbSort.SelectedIndex == 2 ? "o.created_at ASC, o.id ASC"
+                             : rank + ", o.created_at DESC, o.id DESC";
+
+                string sql =
                     "SELECT o.id, u.login AS \"Клиент\", a.login AS \"Аккаунт\", " +
                     "       o.created_at AS \"Дата создания\", " +
                     "       o.start_date AS \"Начало\", o.end_date AS \"Конец\", " +
@@ -107,13 +159,14 @@ namespace GameAccountRental
                     "JOIN users u         ON u.id = o.user_id " +
                     "JOIN account a       ON a.id = o.account_id " +
                     "JOIN order_status s  ON s.id = o.order_status_id " +
-                    "WHERE s.name IN ('создан', 'принят') " +
-                    "ORDER BY CASE WHEN s.name = 'создан' THEN 0 ELSE 1 END, o.id";
+                    (where.Count > 0 ? "WHERE " + string.Join(" AND ", where) + " " : "") +
+                    "ORDER BY " + order;
 
                 var dt = new DataTable();
                 using (var conn = new NpgsqlConnection(ConnStr))
                 using (var cmd = new NpgsqlCommand(sql, conn))
                 {
+                    if (from.HasValue) cmd.Parameters.Add(new NpgsqlParameter("@from", from.Value));
                     conn.Open();
                     using (var da = new NpgsqlDataAdapter(cmd))
                         da.Fill(dt);
@@ -124,20 +177,17 @@ namespace GameAccountRental
                 if (dgv.Columns["id"] != null)
                     dgv.Columns["id"].Visible = false;
 
-                // Сортировка по клику на заголовок — для всех колонок
                 foreach (DataGridViewColumn col in dgv.Columns)
-                    col.SortMode = DataGridViewColumnSortMode.Automatic;
+                    if (col.Name != OrderActionsColumn.ColName)     // колонка с иконками не сортируется
+                        col.SortMode = DataGridViewColumnSortMode.Automatic;
 
                 if (dgv.Columns["Дата создания"] != null) dgv.Columns["Дата создания"].DefaultCellStyle.Format = "dd.MM.yyyy HH:mm";
                 if (dgv.Columns["Начало"] != null) dgv.Columns["Начало"].DefaultCellStyle.Format = "dd.MM.yyyy";
                 if (dgv.Columns["Конец"] != null) dgv.Columns["Конец"].DefaultCellStyle.Format = "dd.MM.yyyy";
-                if (dgv.Columns["Сумма"] != null)
-                {
-                    dgv.Columns["Сумма"].DefaultCellStyle.Format = "N2";
-                    dgv.Columns["Сумма"].DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleRight;
-                }
+                if (dgv.Columns["Сумма"] != null) dgv.Columns["Сумма"].DefaultCellStyle.Format = "N2";
 
-                restoreGrid();   // возвращаем скролл / выбор / сортировку
+                actions.Ensure();     // колонка с иконками действий
+                restoreGrid();        // возвращаем скролл / выбор / сортировку
             }
             catch (Exception ex)
             {
@@ -145,20 +195,22 @@ namespace GameAccountRental
             }
         }
 
-        // newStatus — новый статус заказа, requiredStatus — статус, из которого разрешён переход
-        private void ChangeStatus(string newStatus, string requiredStatus)
+        private void OnOrderAction(int orderId, OrderAction action)
         {
-            if (dgv.CurrentRow == null)
+            switch (action)
             {
-                Theme.Warn("Выберите заказ.");
-                return;
+                case OrderAction.Accept: ChangeStatus(orderId, "принят", "создан"); break;
+                case OrderAction.Issue: ChangeStatus(orderId, "выдан", "принят"); break;
+                case OrderAction.Reject: RejectOrder(orderId); break;
             }
+        }
 
+        // newStatus — новый статус заказа, requiredStatus — статус, из которого разрешён переход
+        private void ChangeStatus(int orderId, string newStatus, string requiredStatus)
+        {
             try
             {
-                int orderId = Convert.ToInt32(dgv.CurrentRow.Cells["id"].Value);
                 int rows;
-
                 using (var conn = new NpgsqlConnection(ConnStr))
                 using (var cmd = new NpgsqlCommand(
                     "UPDATE orders SET " +
@@ -176,7 +228,7 @@ namespace GameAccountRental
                 }
 
                 if (rows == 0)
-                    Theme.Warn("Заказ должен иметь статус «" + requiredStatus + "».");
+                    Theme.Warn("Статус заказа уже изменён — список обновлён.");
 
                 LoadData();
             }
@@ -198,21 +250,13 @@ namespace GameAccountRental
             }
         }
 
-        private void BtnReject_Click(object sender, EventArgs e)
+        private void RejectOrder(int orderId)
         {
-            if (dgv.CurrentRow == null)
-            {
-                Theme.Warn("Выберите заказ.");
-                return;
-            }
-
-            if (Dialogs.Message(this, "Отклонить выбранный заказ? Аккаунт снова станет свободным.", "Подтверждение",
+            if (Dialogs.Message(this, "Отклонить заказ? Аккаунт снова станет свободным.", "Подтверждение",
                     MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes) return;
 
             try
             {
-                int orderId = Convert.ToInt32(dgv.CurrentRow.Cells["id"].Value);
-
                 using (var conn = new NpgsqlConnection(ConnStr))
                 {
                     conn.Open();
@@ -265,7 +309,6 @@ namespace GameAccountRental
                     }
                 }
 
-                Theme.Info("Заказ отклонён, аккаунт снова свободен.");
                 LoadData();
             }
             catch (Exception ex)

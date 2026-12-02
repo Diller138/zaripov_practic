@@ -65,6 +65,12 @@ namespace GameAccountRental
     public static class Dialogs
     {
         /// <summary>
+        /// true — затемнять родителя и для небольших диалогов; false (по умолчанию) — затемнение только
+        /// когда и родитель, и сам диалог полноэкранные (Каталог → Личный кабинет / Информация об аккаунте).
+        /// </summary>
+        public static bool DimSmallDialogs = false;
+
+        /// <summary>
         /// Показывает диалог модально, затемняя окно-владельца полупрозрачным чёрным слоем.
         /// Использовать вместо dlg.ShowDialog(this).
         /// </summary>
@@ -73,7 +79,9 @@ namespace GameAccountRental
             Control c = owner as Control;
             Form host = c != null ? c.FindForm() : null;
 
-            if (host == null || !host.Visible || host.WindowState == FormWindowState.Minimized)
+            // Маленькие формы (вход, регистрация, редактирование, подтверждения) — обычный модальный диалог без оверлея
+            if (host == null || !host.Visible || host.WindowState != FormWindowState.Maximized ||
+                (!DimSmallDialogs && dlg.WindowState != FormWindowState.Maximized))
                 return dlg.ShowDialog(owner);
 
             Rectangle r = host.WindowState == FormWindowState.Maximized
@@ -93,7 +101,15 @@ namespace GameAccountRental
             }
         }
 
-        /// <summary>Замена MessageBox.Show: стилизованное окно с затемнением.</summary>
+        /// <summary>Окно с полем ввода. Возвращает введённый текст или null, если нажали «Отмена».</summary>
+        public static string PromptText(IWin32Window owner, string title, string label, string placeholder, bool required = true)
+        {
+            if (owner == null) owner = Form.ActiveForm;
+            using (var f = new FormPrompt(title, label, placeholder, required))
+                return ShowDimmed(f, owner) == DialogResult.OK ? f.Value : null;
+        }
+
+        /// <summary>Замена MessageBox.Show: стилизованное окно.</summary>
         public static DialogResult Message(IWin32Window owner, string text, string caption,
                                            MessageBoxButtons buttons, MessageBoxIcon icon)
         {
@@ -117,7 +133,7 @@ namespace GameAccountRental
                 t.Tick += (s2, e2) =>
                 {
                     double v = f.Opacity + 15.0 / ms;
-                    if (v >= 1) { f.Opacity = 1; t.Stop(); t.Dispose(); }
+                    if (v >= 1) { f.Opacity = 1; t.Stop(); t.Dispose(); Theme.EnableComposited(f); }
                     else f.Opacity = v;
                 };
                 t.Start();
@@ -233,6 +249,80 @@ namespace GameAccountRental
 
             using (var pen = new Pen(Theme.Border))
                 g.DrawRectangle(pen, 0, 0, ((Control)sender).Width - 1, ((Control)sender).Height - 1);
+        }
+    }
+
+    // =====================================================================
+    //  Небольшое окно с вводом текста (например, причина блокировки)
+    // =====================================================================
+    internal class FormPrompt : Form
+    {
+        private readonly ModernTextBox _txt;
+        private readonly bool _required;
+
+        public string Value { get { return _txt.Text.Trim(); } }
+
+        public FormPrompt(string title, string label, string placeholder, bool required)
+        {
+            _required = required;
+            Font = new Font("Segoe UI", 10f);
+            FormBorderStyle = FormBorderStyle.None;
+            StartPosition = FormStartPosition.CenterParent;
+            ShowInTaskbar = false;
+            ClientSize = new Size(460, 216);
+
+            var card = new Panel { Dock = DockStyle.Fill, Tag = Skin.Surface };
+            card.Paint += (s, e) =>
+            {
+                using (var pen = new Pen(Theme.Border))
+                    e.Graphics.DrawRectangle(pen, 0, 0, card.Width - 1, card.Height - 1);
+            };
+            Controls.Add(card);
+
+            card.Controls.Add(new Label
+            {
+                Text = title,
+                Font = new Font("Segoe UI", 12f, FontStyle.Bold),
+                Left = 24,
+                Top = 20,
+                Width = 412,
+                Height = 26
+            });
+            card.Controls.Add(Theme.Mark(new Label
+            {
+                Text = label,
+                Left = 24,
+                Top = 50,
+                Width = 412,
+                Height = 40
+            }, Skin.Muted));
+
+            _txt = new ModernTextBox { Icon = FieldIcon.Message };
+            Theme.SetPlaceholder(_txt, placeholder);
+            _txt.SetBounds(24, 96, 412, 42);
+            card.Controls.Add(_txt);
+
+            var btnCancel = Theme.MakeButton("Отмена", BtnKind.Secondary);
+            btnCancel.SetBounds(460 - 24 - 104 - 10 - 120, 156, 104, 36);
+            btnCancel.DialogResult = DialogResult.Cancel;
+            var btnOk = Theme.MakeButton("Продолжить", BtnKind.Primary);
+            btnOk.SetBounds(460 - 24 - 120, 156, 120, 36);
+            btnOk.Click += (s, e) =>
+            {
+                if (_required && Value.Length == 0)
+                {
+                    Theme.Warn("Это поле нужно заполнить.");
+                    return;
+                }
+                DialogResult = DialogResult.OK;
+            };
+            card.Controls.Add(btnCancel);
+            card.Controls.Add(btnOk);
+
+            AcceptButton = btnOk;
+            CancelButton = btnCancel;
+            Theme.Apply(this);
+            Shown += (s, e) => _txt.Focus();
         }
     }
 }

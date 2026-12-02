@@ -20,28 +20,19 @@ namespace GameAccountRental
             {
                 using (var loginForm = new FormLogin())
                 {
-                    // Если пользователь зашел успешно
-                    if (loginForm.ShowDialog() == DialogResult.OK)
-                    {
-                        // Открываем форму в зависимости от роли
-                        if (Session.CurrentUser.RoleName == "admin")
-                        {
-                            Application.Run(new FormAdmin());
-                        }
-                        else if (Session.CurrentUser.RoleName == "manager")
-                        {
-                            Application.Run(new FormManager());
-                        }
-                        else
-                        {
-                            Application.Run(new FormMain());
-                        }
-                    }
+                    // Форма входа — главное окно: она может скрываться на время регистрации
+                    Application.Run(loginForm);
+
+                    if (loginForm.DialogResult != DialogResult.OK)
+                        break;   // закрыли крестиком — выходим из программы
+
+                    // Открываем форму в зависимости от роли
+                    if (Session.CurrentUser.RoleName == "admin")
+                        Application.Run(new FormAdmin());
+                    else if (Session.CurrentUser.RoleName == "manager")
+                        Application.Run(new FormManager());
                     else
-                    {
-                        // Если нажали крестик на форме логина — выходим из программы
-                        break;
-                    }
+                        Application.Run(new FormMain());
                 }
             }
         }

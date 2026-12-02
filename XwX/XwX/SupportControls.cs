@@ -302,7 +302,7 @@ namespace GameAccountRental
             Rectangle b = e.Bounds;
 
             // Индикатор: оранжевая точка — ждёт ответа, зелёная — отвечено
-            Color dot = sel ? Color.White
+            Color dot = sel ? Theme.Text
                       : c.AwaitingReply ? Color.FromArgb(240, 170, 50)
                       : Color.FromArgb(70, 180, 100);
             g.SmoothingMode = SmoothingMode.AntiAlias;
@@ -311,12 +311,12 @@ namespace GameAccountRental
 
             TextRenderer.DrawText(g, c.Login, NameFont,
                 new Rectangle(b.Left + 36, b.Top + 8, b.Width - 46, 22),
-                sel ? Color.White : Theme.Text, Flags);
+                Theme.Text, Flags);
 
             string sub = (c.AwaitingReply ? "Ждёт ответа" : "Отвечено") + "  ·  " + c.LastAt.ToString("dd.MM HH:mm");
             TextRenderer.DrawText(g, sub, SubFont,
                 new Rectangle(b.Left + 36, b.Top + 30, b.Width - 46, 20),
-                sel ? Color.FromArgb(225, 238, 250) : Theme.Muted, Flags);
+                Theme.Muted, Flags);
 
             if (!sel)
                 using (var pen = new Pen(Theme.Border))

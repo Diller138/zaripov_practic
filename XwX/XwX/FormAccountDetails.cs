@@ -49,7 +49,8 @@ namespace GameAccountRental
             var bottom = new Panel { Dock = DockStyle.Bottom, Height = 70, Padding = new Padding(16, 10, 16, 16) };
 
             btnRent = Theme.MakeButton("Арендовать", BtnKind.Primary);
-            btnRent.Dock = DockStyle.Fill;
+            btnRent.Size = new Size(220, 44);
+            ((ModernButton)btnRent).Icon = ButtonIcon.Key;
             btnRent.Click += BtnRent_Click;
 
             btnClose = Theme.MakeButton("Закрыть", BtnKind.Secondary);
@@ -59,8 +60,11 @@ namespace GameAccountRental
 
             // Порядок: Fill -> разделитель -> Right (последний докуется первым)
             bottom.Controls.Add(btnRent);
-            bottom.Controls.Add(new Panel { Dock = DockStyle.Right, Width = 12 });
             bottom.Controls.Add(btnClose);
+            Action placeRent = () => btnRent.Location = new Point(
+                (bottom.ClientSize.Width - btnRent.Width) / 2, (bottom.ClientSize.Height - btnRent.Height) / 2);
+            bottom.Resize += (s, e) => placeRent();
+            placeRent();
             this.Controls.Add(bottom);
 
             lblGamesCaption = new Label

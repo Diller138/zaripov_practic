@@ -19,6 +19,7 @@ namespace GameAccountRental
         public string RoleName { get; set; }   // admin / manager / user
         public DateTime CreatedAt { get; set; }
         public bool IsActive { get; set; }     // false = пользователь заблокирован
+        public string BlockReason { get; set; } // причина блокировки (колонка users.block_reason)
         public string AvatarPath { get; set; } // относительный путь к аватарке (колонка users.avatar_path)
     }
 
@@ -68,64 +69,82 @@ namespace GameAccountRental
             return new NpgsqlConnection(ConnectionString);
         }
 
-        private static bool? _hasAvatarColumn;
+        private static readonly Dictionary<string, bool> UserColumns = new Dictionary<string, bool>();
 
-        /// <summary>Есть ли колонка users.avatar_path (при первом обращении пытается её создать).</summary>
-        public static bool HasAvatarColumn
+        /// <summary>Есть ли в users такая колонка; если нет — пробует создать (ADD COLUMN IF NOT EXISTS).</summary>
+        private static bool EnsureUserColumn(string name)
         {
-            get
+            bool has;
+            if (UserColumns.TryGetValue(name, out has)) return has;
+            try
             {
-                if (_hasAvatarColumn.HasValue) return _hasAvatarColumn.Value;
+                using (var conn = CreateConnection())
+                {
+                    conn.Open();
+                    using (var cmd = new NpgsqlCommand("ALTER TABLE users ADD COLUMN IF NOT EXISTS " + name + " text", conn))
+                        cmd.ExecuteNonQuery();
+                }
+                has = true;
+            }
+            catch
+            {
+                has = false;
                 try
                 {
                     using (var conn = CreateConnection())
                     {
                         conn.Open();
-                        using (var cmd = new NpgsqlCommand("ALTER TABLE users ADD COLUMN IF NOT EXISTS avatar_path text", conn))
-                            cmd.ExecuteNonQuery();
-                    }
-                    _hasAvatarColumn = true;
-                }
-                catch
-                {
-                    bool exists = false;
-                    try
-                    {
-                        using (var conn = CreateConnection())
+                        using (var cmd = new NpgsqlCommand(
+                            "SELECT 1 FROM information_schema.columns WHERE table_name = 'users' AND column_name = @c", conn))
                         {
-                            conn.Open();
-                            using (var cmd = new NpgsqlCommand(
-                                "SELECT 1 FROM information_schema.columns WHERE table_name = 'users' AND column_name = 'avatar_path'", conn))
-                                exists = cmd.ExecuteScalar() != null;
+                            cmd.Parameters.AddWithValue("@c", name);
+                            has = cmd.ExecuteScalar() != null;
                         }
                     }
-                    catch { }
-                    _hasAvatarColumn = exists;
                 }
-                return _hasAvatarColumn.Value;
+                catch { }
+            }
+            UserColumns[name] = has;
+            return has;
+        }
+
+        public static bool HasAvatarColumn { get { return EnsureUserColumn("avatar_path"); } }
+        public static bool HasBlockReasonColumn { get { return EnsureUserColumn("block_reason"); } }
+
+        private static string ColSelect(string col)
+        {
+            return EnsureUserColumn(col) ? "u." + col : "NULL::text AS " + col;
+        }
+
+        /// <summary>Занят ли логин другим пользователем (без учёта регистра).</summary>
+        public static bool IsLoginTaken(string login, int excludeUserId)
+        {
+            using (var conn = CreateConnection())
+            {
+                conn.Open();
+                using (var cmd = new NpgsqlCommand("SELECT 1 FROM users WHERE lower(login) = lower(@l) AND id <> @id", conn))
+                {
+                    cmd.Parameters.AddWithValue("@l", login);
+                    cmd.Parameters.AddWithValue("@id", excludeUserId);
+                    return cmd.ExecuteScalar() != null;
+                }
             }
         }
 
-        private static string AvatarSelect()
-        {
-            return HasAvatarColumn ? "u.avatar_path" : "NULL::text AS avatar_path";
-        }
-
         /// <summary>
-        /// Сохраняет email и аватарку пользователя. Возвращает false, если аватарку сохранить нельзя
-        /// (нет колонки avatar_path) — email при этом всё равно обновляется.
+        /// Сохраняет логин, email и аватарку. Возвращает false, если аватарку сохранить нельзя
+        /// (нет колонки avatar_path) — логин и email при этом всё равно обновляются.
         /// </summary>
-        public static bool UpdateUserProfile(int userId, string email, string avatarPath)
+        public static bool UpdateUserProfile(int userId, string login, string email, string avatarPath)
         {
             bool withAvatar = HasAvatarColumn;
             using (var conn = CreateConnection())
             {
                 conn.Open();
-                string sql = withAvatar
-                    ? "UPDATE users SET email = @e, avatar_path = @a WHERE id = @id"
-                    : "UPDATE users SET email = @e WHERE id = @id";
+                string sql = "UPDATE users SET login = @l, email = @e" + (withAvatar ? ", avatar_path = @a" : "") + " WHERE id = @id";
                 using (var cmd = new NpgsqlCommand(sql, conn))
                 {
+                    cmd.Parameters.AddWithValue("@l", login);
                     cmd.Parameters.AddWithValue("@e", email);
                     if (withAvatar)
                         cmd.Parameters.Add(new NpgsqlParameter("@a", NpgsqlDbType.Text) { Value = (object)avatarPath ?? DBNull.Value });
@@ -134,6 +153,56 @@ namespace GameAccountRental
                 }
             }
             return withAvatar;
+        }
+
+        /// <summary>Смена пароля: сначала проверяется старый. false — старый пароль неверный.</summary>
+        public static bool ChangePassword(int userId, string oldPassword, string newPassword, out string newHash)
+        {
+            newHash = null;
+            using (var conn = CreateConnection())
+            {
+                conn.Open();
+                string hash;
+                using (var cmd = new NpgsqlCommand("SELECT password_hash FROM users WHERE id = @id", conn))
+                {
+                    cmd.Parameters.AddWithValue("@id", userId);
+                    object res = cmd.ExecuteScalar();
+                    if (res == null || res == DBNull.Value) return false;
+                    hash = Convert.ToString(res);
+                }
+
+                if (!BCrypt.Net.BCrypt.Verify(oldPassword, hash)) return false;
+
+                newHash = BCrypt.Net.BCrypt.HashPassword(newPassword);
+                using (var cmd = new NpgsqlCommand("UPDATE users SET password_hash = @h WHERE id = @id", conn))
+                {
+                    cmd.Parameters.AddWithValue("@h", newHash);
+                    cmd.Parameters.AddWithValue("@id", userId);
+                    cmd.ExecuteNonQuery();
+                }
+                return true;
+            }
+        }
+
+        /// <summary>Блокировка / разблокировка пользователя. Причина хранится в users.block_reason.</summary>
+        public static void SetUserActive(int userId, bool active, string reason)
+        {
+            bool withReason = HasBlockReasonColumn;
+            using (var conn = CreateConnection())
+            {
+                conn.Open();
+                string sql = withReason
+                    ? "UPDATE users SET is_active = @a, block_reason = @r WHERE id = @id"
+                    : "UPDATE users SET is_active = @a WHERE id = @id";
+                using (var cmd = new NpgsqlCommand(sql, conn))
+                {
+                    cmd.Parameters.AddWithValue("@a", active);
+                    if (withReason)
+                        cmd.Parameters.Add(new NpgsqlParameter("@r", NpgsqlDbType.Text) { Value = active ? DBNull.Value : (object)reason ?? DBNull.Value });
+                    cmd.Parameters.AddWithValue("@id", userId);
+                    cmd.ExecuteNonQuery();
+                }
+            }
         }
 
         /// <summary>
@@ -145,7 +214,7 @@ namespace GameAccountRental
             string sql = @"
                 SELECT u.id, u.login, u.password_hash, u.email,
                        u.role_id, r.name AS role_name, u.created_at, u.is_active,
-                       " + AvatarSelect() + @"
+                       " + ColSelect("avatar_path") + ", " + ColSelect("block_reason") + @"
                 FROM users u
                 JOIN role r ON r.id = u.role_id
                 WHERE u.login = @login";
@@ -178,7 +247,10 @@ namespace GameAccountRental
                             IsActive = reader.GetBoolean(reader.GetOrdinal("is_active")),
                             AvatarPath = reader.IsDBNull(reader.GetOrdinal("avatar_path"))
                                 ? null
-                                : reader.GetString(reader.GetOrdinal("avatar_path"))
+                                : reader.GetString(reader.GetOrdinal("avatar_path")),
+                            BlockReason = reader.IsDBNull(reader.GetOrdinal("block_reason"))
+                                ? null
+                                : reader.GetString(reader.GetOrdinal("block_reason"))
                         };
                     }
                 }

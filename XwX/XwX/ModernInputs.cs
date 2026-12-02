@@ -76,7 +76,7 @@ namespace GameAccountRental
                 e.Graphics.FillRectangle(br, e.Bounds);
             TextRenderer.DrawText(e.Graphics, GetItemText(Items[e.Index]), Font,
                 new Rectangle(e.Bounds.X + 12, e.Bounds.Y, e.Bounds.Width - 16, e.Bounds.Height),
-                sel ? Color.White : Theme.Text,
+                Theme.Text,
                 TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPrefix);
         }
     }

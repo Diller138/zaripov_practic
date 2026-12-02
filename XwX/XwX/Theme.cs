@@ -32,7 +32,7 @@ namespace GameAccountRental
         // светло-серый, хорошо читаемый плейсхолдер
         public static Color PlaceholderColor { get { return IsDarkMode ? Color.FromArgb(165, 165, 175) : Color.FromArgb(125, 132, 145); } }
         // приглушённое выделение строк таблицы (#264F78 в тёмной теме)
-        public static Color GridSelection { get { return IsDarkMode ? Color.FromArgb(38, 79, 120) : Accent; } }
+        public static Color GridSelection { get { return IsDarkMode ? Color.FromArgb(45, 45, 45) : Color.FromArgb(232, 234, 239); } }
 
         // ----- Тонкий градиент на фоне основных форм -----
         public static Color BgTop { get { return IsDarkMode ? Color.FromArgb(18, 18, 18) : Color.FromArgb(243, 244, 247); } }
@@ -40,6 +40,43 @@ namespace GameAccountRental
 
         private static readonly HashSet<Form> BackdropForms = new HashSet<Form>();
         private static readonly HashSet<Control> HookedPages = new HashSet<Control>();
+
+        [DllImport("user32.dll", EntryPoint = "GetWindowLong")]
+        private static extern int GetWindowLong(IntPtr hWnd, int nIndex);
+        [DllImport("user32.dll", EntryPoint = "SetWindowLong")]
+        private static extern int SetWindowLong(IntPtr hWnd, int nIndex, int dwNewLong);
+
+        /// <summary>
+        /// WS_EX_COMPOSITED: всё окно со всеми дочерними элементами рисуется в общий буфер и выводится целиком —
+        /// при смене темы нет «заполнения» элементов по очереди. Для окон с Opacity &lt; 1 (плавное появление)
+        /// включается позже, когда анимация закончилась.
+        /// </summary>
+        public static void EnableComposited(Form f)
+        {
+            Action apply = () =>
+            {
+                if (f.IsDisposed || f.Opacity < 1.0) return;
+                int ex = GetWindowLong(f.Handle, -20);
+                if ((ex & 0x02000000) == 0) SetWindowLong(f.Handle, -20, ex | 0x02000000);
+            };
+            if (f.IsHandleCreated) apply();
+            else f.HandleCreated += (s, e) => apply();
+        }
+
+        private static readonly System.Reflection.PropertyInfo DoubleBufferedProp =
+            typeof(Control).GetProperty("DoubleBuffered",
+                System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
+
+        /// <summary>Двойная буферизация для контролов, у которых свойство DoubleBuffered защищённое.</summary>
+        public static void SetDoubleBuffered(Control c)
+        {
+            try
+            {
+                if (DoubleBufferedProp != null && !(bool)DoubleBufferedProp.GetValue(c, null))
+                    DoubleBufferedProp.SetValue(c, true, null);
+            }
+            catch { }
+        }
 
         /// <summary>Включить градиентный фон для формы (вызывать до Theme.Apply).</summary>
         public static void EnableBackdrop(Form f)
@@ -118,7 +155,7 @@ namespace GameAccountRental
 
         private static readonly Font BtnFont = new Font("Segoe UI", 10f, FontStyle.Bold);
         private static readonly Font HeaderFont = new Font("Segoe UI", 15f, FontStyle.Bold);
-        private static readonly Font GridHeaderFont = new Font("Segoe UI", 10f, FontStyle.Bold);
+        private static readonly Font GridHeaderFont = new Font("Segoe UI", 10.5f, FontStyle.Bold);
         private static readonly Font InputFont = new Font("Segoe UI", 11f);
         private static readonly Font ListFont = new Font("Segoe UI", 10.5f);
 
@@ -139,6 +176,7 @@ namespace GameAccountRental
         public static void Apply(Form f)
         {
             f.Icon = AppIcon;
+            EnableComposited(f);
             ApplyTheme(f);
         }
 
@@ -194,6 +232,8 @@ namespace GameAccountRental
         {
             var mtb = c as ModernTextBox;
             if (mtb != null) { mtb.ApplyColors(); return; }
+
+            if (c is DataGridView || c is Panel) SetDoubleBuffered(c);   // Panel — это и Flow/TableLayoutPanel, TabPage
 
             Skin? skin = c.Tag is Skin ? (Skin?)(Skin)c.Tag : null;
             Button btn = c as Button;
@@ -418,7 +458,7 @@ namespace GameAccountRental
                 if (e.RowIndex < 0 || e.Value == null || e.ColumnIndex < 0) return;
                 if (dgv.Columns[e.ColumnIndex].HeaderText != "Статус") return;
                 Color? c = StatusColor(e.Value.ToString());
-                if (c.HasValue) e.CellStyle.ForeColor = c.Value;
+                if (c.HasValue) { e.CellStyle.ForeColor = c.Value; e.CellStyle.SelectionForeColor = c.Value; }
             };
         }
 
@@ -433,15 +473,18 @@ namespace GameAccountRental
                 ForeColor = Text,
                 SelectionBackColor = Surface2,
                 SelectionForeColor = Text,
+                Alignment = DataGridViewContentAlignment.MiddleLeft,
                 Font = GridHeaderFont,
                 Padding = new Padding(8, 0, 8, 0)
             };
             dgv.DefaultCellStyle = new DataGridViewCellStyle
             {
+                Font = ListFont,                                   // Segoe UI 10.5
+                Alignment = DataGridViewContentAlignment.MiddleLeft,
                 BackColor = Surface,
                 ForeColor = Text,
                 SelectionBackColor = GridSelection,
-                SelectionForeColor = Color.White,
+                SelectionForeColor = Text,
                 Padding = new Padding(8, 0, 8, 0)
             };
             dgv.AlternatingRowsDefaultCellStyle = new DataGridViewCellStyle
@@ -449,7 +492,7 @@ namespace GameAccountRental
                 BackColor = IsDarkMode ? Color.FromArgb(36, 36, 36) : Color.FromArgb(247, 248, 250),
                 ForeColor = Text,
                 SelectionBackColor = GridSelection,
-                SelectionForeColor = Color.White,
+                SelectionForeColor = Text,
                 Padding = new Padding(8, 0, 8, 0)
             };
             dgv.Invalidate();

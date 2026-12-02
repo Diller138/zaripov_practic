@@ -165,13 +165,13 @@ namespace GameAccountRental
         }
     }
 
-    /// <summary>Вкладка «Настройки» личного кабинета: смена аватарки и email.</summary>
+    /// <summary>Вкладка «Настройки» (для всех ролей): аватарка, логин, email и смена пароля.</summary>
     public class ProfileSettingsPanel : Panel
     {
         private static readonly Regex EmailRx = new Regex(@"^[^@\s]+@[^@\s]+\.[^@\s]{2,}$", RegexOptions.Compiled);
 
         private readonly AvatarPicker _picker;
-        private readonly ModernTextBox _txtLogin, _txtEmail;
+        private readonly ModernTextBox _txtLogin, _txtEmail, _txtOld, _txtNew, _txtConfirm;
         private Bitmap _pending;       // новая, ещё не сохранённая аватарка
         private bool _remove;          // пользователь нажал «Убрать фото»
 
@@ -180,56 +180,90 @@ namespace GameAccountRental
             Dock = DockStyle.Fill;
             UserInfo u = Session.CurrentUser;
 
-            var card = new Panel { Width = 520, Height = 500, Tag = Skin.Surface };
-            Controls.Add(card);
-            Theme.CenterIn(this, card);
+            // две карточки рядом: «Профиль» и «Смена пароля»
+            var wrap = new Panel { Width = 824, Height = 500, Tag = Skin.Bg };
+            Controls.Add(wrap);
+            Theme.CenterIn(this, wrap);
 
-            _picker = new AvatarPicker { Left = (520 - 128) / 2, Top = 32, Login = u.Login };
+            // ---------- карточка «Профиль» ----------
+            var left = new Panel { Left = 0, Top = 0, Width = 400, Height = 500, Tag = Skin.Surface };
+            wrap.Controls.Add(left);
+
+            _picker = new AvatarPicker { Left = (400 - 128) / 2, Top = 24, Login = u.Login };
             _picker.Photo = AvatarStore.Load(u.AvatarPath);
             _picker.Click += PickFile;
-            card.Controls.Add(_picker);
+            left.Controls.Add(_picker);
 
-            card.Controls.Add(Theme.Mark(new Label
+            left.Controls.Add(Theme.Mark(new Label
             {
                 Text = "Нажмите на фото, чтобы выбрать новое",
                 TextAlign = ContentAlignment.MiddleCenter,
                 Left = 0,
-                Top = 168,
-                Width = 520,
+                Top = 160,
+                Width = 400,
                 Height = 22
             }, Skin.Muted));
 
             var btnRemove = Theme.MakeButton("Убрать фото", BtnKind.Secondary);
-            btnRemove.SetBounds((520 - 140) / 2, 198, 140, 32);
+            btnRemove.SetBounds((400 - 130) / 2, 186, 130, 30);
             btnRemove.Click += (s, e) =>
             {
                 _remove = true;
-                DisposePending();
+                _pending = null;
                 _picker.Photo = null;
             };
-            card.Controls.Add(btnRemove);
+            left.Controls.Add(btnRemove);
 
-            card.Controls.Add(Theme.Mark(new Label { Text = "Логин", Left = 62, Top = 248, Width = 400, Height = 22 }, Skin.Muted));
-            _txtLogin = new ModernTextBox { Icon = FieldIcon.User, ReadOnly = true, Text = u.Login };
-            _txtLogin.SetBounds(60, 272, 400, 42);
-            card.Controls.Add(_txtLogin);
-
-            card.Controls.Add(Theme.Mark(new Label { Text = "Email", Left = 62, Top = 330, Width = 400, Height = 22 }, Skin.Muted));
-            _txtEmail = new ModernTextBox { Icon = FieldIcon.Mail, Text = u.Email ?? "" };
+            AddField(left, "Логин", 236, out _txtLogin, FieldIcon.User, false);
+            _txtLogin.Text = u.Login;
+            AddField(left, "Email", 312, out _txtEmail, FieldIcon.Mail, false);
+            _txtEmail.Text = u.Email ?? "";
             Theme.SetPlaceholder(_txtEmail, "name@example.com");
-            _txtEmail.SetBounds(60, 354, 400, 42);
-            card.Controls.Add(_txtEmail);
 
-            var btnSave = Theme.MakeButton("Сохранить", BtnKind.Primary);
-            btnSave.SetBounds(60, 424, 400, 46);
-            btnSave.Click += Save;
-            card.Controls.Add(btnSave);
+            var btnSave = Theme.MakeButton("Сохранить профиль", BtnKind.Primary);
+            btnSave.SetBounds(40, 412, 320, 46);
+            btnSave.Click += SaveProfile;
+            left.Controls.Add(btnSave);
+
+            // ---------- карточка «Смена пароля» ----------
+            var right = new Panel { Left = 424, Top = 0, Width = 400, Height = 500, Tag = Skin.Surface };
+            wrap.Controls.Add(right);
+
+            right.Controls.Add(new Label
+            {
+                Text = "Смена пароля",
+                Font = new Font("Segoe UI", 14f, FontStyle.Bold),
+                Left = 40,
+                Top = 28,
+                Width = 320,
+                Height = 30
+            });
+            right.Controls.Add(Theme.Mark(new Label
+            {
+                Text = "Для смены пароля нужно ввести текущий пароль.",
+                Left = 40,
+                Top = 60,
+                Width = 320,
+                Height = 40
+            }, Skin.Muted));
+
+            AddField(right, "Текущий пароль", 112, out _txtOld, FieldIcon.Lock, true);
+            AddField(right, "Новый пароль", 188, out _txtNew, FieldIcon.Lock, true);
+            AddField(right, "Повторите новый пароль", 264, out _txtConfirm, FieldIcon.Lock, true);
+            Theme.SetPlaceholder(_txtNew, "Не короче 6 символов");
+
+            var btnPass = Theme.MakeButton("Сменить пароль", BtnKind.Primary);
+            btnPass.SetBounds(40, 356, 320, 46);
+            btnPass.Click += ChangePassword;
+            right.Controls.Add(btnPass);
         }
 
-        private void DisposePending()
+        private static void AddField(Panel host, string caption, int top, out ModernTextBox box, FieldIcon icon, bool password)
         {
-            // _pending всегда показывается в _picker; освобождаем только если он уже заменён
-            _pending = null;
+            host.Controls.Add(Theme.Mark(new Label { Text = caption, Left = 42, Top = top, Width = 320, Height = 22 }, Skin.Muted));
+            box = new ModernTextBox { Icon = icon, UseSystemPasswordChar = password };
+            box.SetBounds(40, top + 24, 320, 42);
+            host.Controls.Add(box);
         }
 
         private void PickFile(object sender, EventArgs e)
@@ -257,9 +291,21 @@ namespace GameAccountRental
             }
         }
 
-        private void Save(object sender, EventArgs e)
+        private void SaveProfile(object sender, EventArgs e)
         {
+            string login = _txtLogin.Text.Trim();
             string email = _txtEmail.Text.Trim();
+
+            if (login.Length == 0)
+            {
+                Theme.Warn("Введите логин.");
+                return;
+            }
+            if (login.Length > 50)
+            {
+                Theme.Warn("Логин не должен быть длиннее 50 символов.");
+                return;
+            }
             if (email.Length == 0)
             {
                 Theme.Warn("Введите email.");
@@ -274,26 +320,78 @@ namespace GameAccountRental
             UserInfo u = Session.CurrentUser;
             try
             {
+                if (!string.Equals(login, u.Login, StringComparison.OrdinalIgnoreCase) &&
+                    DatabaseHelper.IsLoginTaken(login, u.Id))
+                {
+                    Theme.Warn("Логин «" + login + "» уже занят. Выберите другой.");
+                    return;
+                }
+
                 string avatar = u.AvatarPath;
                 if (_remove) { AvatarStore.Delete(avatar); avatar = null; }
                 else if (_pending != null) avatar = AvatarStore.Save(u.Id, _pending);
 
-                bool avatarSaved = DatabaseHelper.UpdateUserProfile(u.Id, email, avatar);
+                bool avatarSaved = DatabaseHelper.UpdateUserProfile(u.Id, login, email, avatar);
 
+                u.Login = login;
                 u.Email = email;
                 if (avatarSaved) u.AvatarPath = avatar;
+                _picker.Login = login;
                 _pending = null;
                 _remove = false;
 
-                Session.RaiseUserChanged();   // шапка всех открытых окон обновится сразу
+                Session.RaiseUserChanged();   // шапки всех открытых окон обновятся сразу
 
                 if (avatarSaved) Theme.Info("Профиль сохранён.");
-                else Theme.Warn("Email сохранён, но в таблице users нет колонки avatar_path — аватарка не сохранена.\n" +
+                else Theme.Warn("Логин и email сохранены, но в таблице users нет колонки avatar_path — аватарка не сохранена.\n" +
                                 "Выполните: ALTER TABLE users ADD COLUMN avatar_path text;");
             }
             catch (PostgresException ex) when (ex.SqlState == "23505")
             {
-                Theme.Warn("Этот email уже используется другим пользователем.");
+                Theme.Warn("Такой логин или email уже используется другим пользователем.");
+            }
+            catch (Exception ex)
+            {
+                Theme.Error(ex.Message);
+            }
+        }
+
+        private void ChangePassword(object sender, EventArgs e)
+        {
+            string oldPwd = _txtOld.Text, newPwd = _txtNew.Text;
+
+            if (oldPwd.Length == 0)
+            {
+                Theme.Warn("Введите текущий пароль.");
+                return;
+            }
+            if (newPwd.Length <= 5)
+            {
+                Theme.Warn("Новый пароль должен быть длиннее 5 символов.");
+                return;
+            }
+            if (newPwd != _txtConfirm.Text)
+            {
+                Theme.Warn("Новый пароль и подтверждение не совпадают.");
+                return;
+            }
+            if (newPwd == oldPwd)
+            {
+                Theme.Warn("Новый пароль совпадает с текущим.");
+                return;
+            }
+
+            try
+            {
+                string newHash;
+                if (!DatabaseHelper.ChangePassword(Session.CurrentUser.Id, oldPwd, newPwd, out newHash))
+                {
+                    Theme.Warn("Текущий пароль указан неверно.");
+                    return;
+                }
+                Session.CurrentUser.PasswordHash = newHash;
+                _txtOld.Clear(); _txtNew.Clear(); _txtConfirm.Clear();
+                Theme.Info("Пароль изменён.");
             }
             catch (Exception ex)
             {

@@ -18,13 +18,19 @@ namespace GameAccountRental
     {
         private const string ConnStr = "Host=localhost;Port=5432;Database=MyDataBase;Username=user1;Password=12345678";
 
-        private const string UsersSql =
-            "SELECT u.id, u.login AS \"Логин\", u.email AS \"Email\", r.name AS \"Роль\", " +
-            "       CASE WHEN u.is_active THEN 'Активен' ELSE 'Заблокирован' END AS \"Статус\" " +
-            "FROM users u LEFT JOIN role r ON r.id = u.role_id ORDER BY u.id";
+        private static string UsersSql
+        {
+            get
+            {
+                return "SELECT u.id, u.login AS \"Логин\", u.email AS \"Email\", r.name AS \"Роль\", " +
+                       "       CASE WHEN u.is_active THEN 'Активен' ELSE 'Заблокирован' END AS \"Статус\", " +
+                       (DatabaseHelper.HasBlockReasonColumn ? "COALESCE(u.block_reason, '')" : "''") + " AS \"Причина блокировки\" " +
+                       "FROM users u LEFT JOIN role r ON r.id = u.role_id ORDER BY u.id";
+            }
+        }
 
         private ThemedTabControl tabs;
-        private DataGridView dgvGames, dgvAccounts, dgvUsers;
+        private DataGridView dgvGames, dgvAccounts, dgvUsers, dgvOrders;
         private Button btnAddGame, btnEditGame, btnDeleteGame;
         private Button btnAddAccount, btnEditAccount, btnDeleteAccount;
         private Button btnToggleUser;
@@ -118,10 +124,27 @@ namespace GameAccountRental
             tabUsers.Controls.Add(MakeButtonPanel(btnToggleUser));
             tabs.TabPages.Add(tabUsers);
 
+            // ---------- Вкладка «Заказы» (только чтение) ----------
+            var tabOrders = MakeTab("Заказы");
+            dgvOrders = MakeGrid();
+            EmptyState.Attach(dgvOrders, "Пока нет заказов", EmptyIcon.Document);
+            tabOrders.Controls.Add(dgvOrders);
+            var ordersBar = new FlowLayoutPanel { Dock = DockStyle.Top, Height = 56, Padding = new Padding(0, 8, 0, 8) };
+            var btnRefreshOrders = new RefreshButton { Hint = "Обновить" };
+            btnRefreshOrders.Click += (s, e) => LoadOrders();
+            ordersBar.Controls.Add(btnRefreshOrders);
+            tabOrders.Controls.Add(ordersBar);
+            tabs.TabPages.Add(tabOrders);
+
             // ---------- Вкладка «Обращения» (НОВОЕ) ----------
             var tabSupport = MakeTab("Обращения");
             tabSupport.Controls.Add(new SupportInboxPanel());
             tabs.TabPages.Add(tabSupport);
+
+            // ---------- Вкладка «Настройки» (аватарка, логин, email, пароль) ----------
+            var tabSettings = MakeTab("Настройки");
+            tabSettings.Controls.Add(new ProfileSettingsPanel());
+            tabs.TabPages.Add(tabSettings);
 
             Theme.EnableBackdrop(this);
             Theme.Apply(this);
@@ -133,6 +156,7 @@ namespace GameAccountRental
                 LoadGames();
                 LoadAccounts();
                 LoadUsers();
+                LoadOrders();
             };
         }
 
@@ -265,6 +289,33 @@ namespace GameAccountRental
             catch (Exception ex) { Theme.Error(ex.Message); }
         }
 
+        // ---------- загрузка: заказы (только чтение) ----------
+
+        private void LoadOrders()
+        {
+            try
+            {
+                Bind(dgvOrders, Query(
+                    "SELECT o.id, u.login AS \"Клиент\", a.login AS \"Аккаунт\", " +
+                    "       o.created_at AS \"Дата создания\", o.start_date AS \"Начало\", o.end_date AS \"Конец\", " +
+                    "       o.total_price AS \"Сумма\", s.name AS \"Статус\", COALESCE(m.login, '—') AS \"Менеджер\" " +
+                    "FROM orders o " +
+                    "JOIN users u         ON u.id = o.user_id " +
+                    "JOIN account a       ON a.id = o.account_id " +
+                    "JOIN order_status s  ON s.id = o.order_status_id " +
+                    "LEFT JOIN users m    ON m.id = o.manager_id " +
+                    "ORDER BY o.created_at DESC, o.id DESC"));
+
+                foreach (DataGridViewColumn col in dgvOrders.Columns)
+                    col.SortMode = DataGridViewColumnSortMode.Automatic;
+                if (dgvOrders.Columns["Дата создания"] != null) dgvOrders.Columns["Дата создания"].DefaultCellStyle.Format = "dd.MM.yyyy HH:mm";
+                if (dgvOrders.Columns["Начало"] != null) dgvOrders.Columns["Начало"].DefaultCellStyle.Format = "dd.MM.yyyy";
+                if (dgvOrders.Columns["Конец"] != null) dgvOrders.Columns["Конец"].DefaultCellStyle.Format = "dd.MM.yyyy";
+                if (dgvOrders.Columns["Сумма"] != null) dgvOrders.Columns["Сумма"].DefaultCellStyle.Format = "N2";
+            }
+            catch (Exception ex) { Theme.Error(ex.Message); }
+        }
+
         // ---------- загрузка: аккаунты и пользователи ----------
 
         private void LoadAccounts()
@@ -282,7 +333,7 @@ namespace GameAccountRental
                 if (price != null)
                 {
                     price.DefaultCellStyle.Format = "N2";
-                    price.DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleRight;
+                    price.DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleLeft;
                 }
             }
             catch (Exception ex) { Theme.Error(ex.Message); }
@@ -340,19 +391,21 @@ namespace GameAccountRental
             bool isActive = Convert.ToString(dgvUsers.CurrentRow.Cells["Статус"].Value) == "Активен";
             string action = isActive ? "заблокировать" : "разблокировать";
 
-            if (Dialogs.Message(this, "Вы действительно хотите " + action + " пользователя «" + login + "»?",
+            string reason = null;
+            if (isActive)
+            {
+                // при блокировке обязательно указываем причину — пользователь увидит её при попытке входа
+                reason = Dialogs.PromptText(this, "Блокировка пользователя",
+                    "Укажите причину блокировки «" + login + "». Она будет показана пользователю при входе.",
+                    "Например: нарушение правил сервиса");
+                if (reason == null) return;
+            }
+            else if (Dialogs.Message(this, "Вы действительно хотите " + action + " пользователя «" + login + "»?",
                     "Подтверждение", MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes) return;
 
             try
             {
-                using (var conn = new NpgsqlConnection(ConnStr))
-                using (var cmd = new NpgsqlCommand("UPDATE users SET is_active = @active WHERE id = @id", conn))
-                {
-                    cmd.Parameters.Add(new NpgsqlParameter("@active", !isActive));
-                    cmd.Parameters.Add(new NpgsqlParameter("@id", id.Value));
-                    conn.Open();
-                    cmd.ExecuteNonQuery();
-                }
+                DatabaseHelper.SetUserActive(id.Value, !isActive, reason);
                 LoadUsers();
             }
             catch (Exception ex) { Theme.Error(ex.Message); }

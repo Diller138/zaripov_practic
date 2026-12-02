@@ -34,7 +34,7 @@ namespace GameAccountRental
                 AllowUserToResizeRows = false,
                 SelectionMode = DataGridViewSelectionMode.FullRowSelect,
                 MultiSelect = false,
-                ShowCellToolTips = true,
+                ShowCellToolTips = false,   // стандартные всплывающие подсказки убраны
                 AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill
             };
             Theme.StyleGrid(dgv);
@@ -48,23 +48,19 @@ namespace GameAccountRental
                 OpenDetails(Convert.ToInt32(dgv.Rows[e.RowIndex].Cells["id"].Value));
             };
 
-            // Полный список игр во всплывающей подсказке
-            dgv.CellToolTipTextNeeded += (s, e) =>
-            {
-                if (e.RowIndex < 0 || e.ColumnIndex < 0) return;
-                if (dgv.Columns[e.ColumnIndex].HeaderText != "Игры") return;
-                string full = Convert.ToString(dgv[e.ColumnIndex, e.RowIndex].Value);
-                if (!string.IsNullOrEmpty(full))
-                    e.ToolTipText = full.Replace(", ", Environment.NewLine);
-            };
-
             gridHost.Controls.Add(dgv);
             this.Controls.Add(gridHost);
 
             var bottom = new Panel { Dock = DockStyle.Bottom, Height = 70, Padding = new Padding(16, 10, 16, 16) };
-            btnRent = Theme.MakeButton("Арендовать выбранный аккаунт", BtnKind.Primary);
-            btnRent.Dock = DockStyle.Fill;
+            // компактная скруглённая кнопка с иконкой-ключом, по центру панели
+            btnRent = Theme.MakeButton("Арендовать аккаунт", BtnKind.Primary);
+            btnRent.Size = new Size(260, 44);
+            ((ModernButton)btnRent).Icon = ButtonIcon.Key;
             btnRent.Click += BtnRent_Click;
+            Action placeRent = () => btnRent.Location = new Point(
+                (bottom.ClientSize.Width - btnRent.Width) / 2, (bottom.ClientSize.Height - btnRent.Height) / 2);
+            bottom.Resize += (s, e) => placeRent();
+            placeRent();
 
             bottom.Controls.Add(btnRent);
             this.Controls.Add(bottom);
@@ -170,7 +166,7 @@ namespace GameAccountRental
                 if (price != null)
                 {
                     price.DefaultCellStyle.Format = "N2";
-                    price.DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleRight;
+                    price.DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleLeft;
                 }
 
                 restoreGrid();   // возвращаем скролл / выбор / сортировку

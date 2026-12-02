@@ -67,6 +67,27 @@ namespace GameAccountRental
             Theme.SetPlaceholder(txtPassword, "Введите пароль");
             col.Controls.Add(txtPassword);
 
+            // «Забыли пароль?» — справа под полем пароля (пока заглушка)
+            var lnkForgot = Theme.Mark(new Label
+            {
+                Text = "Забыли пароль?",
+                AutoSize = false,
+                TextAlign = ContentAlignment.MiddleRight,
+                Left = 140,
+                Top = 250,
+                Width = 200,
+                Height = 22,
+                Cursor = Cursors.Hand,
+                Font = new Font("Segoe UI", 9.5f)
+            }, Skin.Accent);
+            var linkFont = lnkForgot.Font;
+            var linkFontHover = new Font(linkFont, FontStyle.Underline);
+            lnkForgot.MouseEnter += (s, e) => lnkForgot.Font = linkFontHover;
+            lnkForgot.MouseLeave += (s, e) => lnkForgot.Font = linkFont;
+            lnkForgot.Click += (s, e) => Dialogs.Message(this, "Функция в разработке", "Забыли пароль?",
+                MessageBoxButtons.OK, MessageBoxIcon.Information);
+            col.Controls.Add(lnkForgot);
+
             btnLogin = Theme.MakeButton("Войти", BtnKind.Primary);
             btnLogin.SetBounds(0, 276, 340, 46);
             btnLogin.Click += BtnLogin_Click;
@@ -118,7 +139,8 @@ namespace GameAccountRental
                 // Блокировку проверяем только после верного пароля
                 if (!user.IsActive)
                 {
-                    Theme.Warn("Вы заблокированы");
+                    string reason = string.IsNullOrWhiteSpace(user.BlockReason) ? "не указана" : user.BlockReason.Trim();
+                    Theme.Warn("Вы заблокированы. Причина: " + reason);
                     txtPassword.Clear();
                     return;
                 }
@@ -135,11 +157,22 @@ namespace GameAccountRental
             }
         }
 
+        // Регистрация открывается отдельным окном: форма входа скрывается и возвращается после закрытия регистрации.
         private void BtnRegister_Click(object sender, EventArgs e)
         {
-            using (var regForm = new FormRegister())
+            this.Hide();
+            try
             {
-                Dialogs.ShowDimmed(regForm, this);
+                using (var regForm = new FormRegister())
+                {
+                    regForm.StartPosition = FormStartPosition.CenterScreen;
+                    regForm.ShowDialog();
+                }
+            }
+            finally
+            {
+                this.Show();
+                this.Activate();
             }
         }
     }

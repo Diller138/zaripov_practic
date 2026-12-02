@@ -15,7 +15,8 @@ namespace GameAccountRental
 
         private ThemedTabControl tabs;
         private DataGridView dgv;
-        private Button btnRefresh, btnClose;
+        private RefreshButton btnRefresh;
+        private Button btnClose;
         private SupportChatPanel chat;
 
         public FormUserProfile()
@@ -31,9 +32,7 @@ namespace GameAccountRental
             this.Controls.Add(tabs);
 
             var bottom = new Panel { Dock = DockStyle.Bottom, Height = 70, Padding = new Padding(16, 10, 16, 16) };
-            btnRefresh = Theme.MakeButton("Обновить", BtnKind.Secondary);
-            btnRefresh.Dock = DockStyle.Left;
-            btnRefresh.Width = 160;
+            btnRefresh = new RefreshButton { Hint = "Обновить", Dock = DockStyle.Left, Width = 48 };
             btnRefresh.Click += (s, e) => RefreshAll();
             btnClose = Theme.MakeButton("Закрыть", BtnKind.Secondary);
             btnClose.Dock = DockStyle.Right;
@@ -156,7 +155,7 @@ namespace GameAccountRental
                 if (dgv.Columns["Сумма"] != null)
                 {
                     dgv.Columns["Сумма"].DefaultCellStyle.Format = "N2";
-                    dgv.Columns["Сумма"].DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleRight;
+                    dgv.Columns["Сумма"].DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleLeft;
                 }
 
                 restore();

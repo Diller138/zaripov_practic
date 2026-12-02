@@ -8,9 +8,15 @@ namespace GameAccountRental
     // =====================================================================
     //  Кнопка без системных рамок: скруглённая, с hover/pressed
     // =====================================================================
+    public enum ButtonIcon { None, Key }
+
     public class ModernButton : Button
     {
         private bool _hover, _down;
+        private ButtonIcon _icon = ButtonIcon.None;
+
+        /// <summary>Иконка слева от текста (рисуется векторно).</summary>
+        public ButtonIcon Icon { get { return _icon; } set { _icon = value; Invalidate(); } }
 
         public ModernButton()
         {
@@ -52,9 +58,21 @@ namespace GameAccountRental
                     g.DrawPath(pen, path);
 
             Color fore = Enabled ? ForeColor : Theme.Lerp(ForeColor, fill, 0.5f);
-            TextRenderer.DrawText(g, Text, Font, ClientRectangle, fore,
-                TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter |
-                TextFormatFlags.EndEllipsis | TextFormatFlags.NoPrefix | TextFormatFlags.SingleLine);
+            var flags = TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis |
+                        TextFormatFlags.NoPrefix | TextFormatFlags.SingleLine;
+            Rectangle tr = ClientRectangle;
+            if (_icon == ButtonIcon.None)
+                flags |= TextFormatFlags.HorizontalCenter;
+            else
+            {
+                const int isz = 18, gap = 8;
+                int tw = TextRenderer.MeasureText(g, Text, Font).Width;
+                int x0 = Math.Max(10, (Width - (isz + gap + tw)) / 2);
+                Glyphs.Key(g, x0, (Height - isz) / 2f, isz, fore, 1.9f);
+                tr = new Rectangle(x0 + isz + gap, 0, Math.Max(10, Width - (x0 + isz + gap) - 8), Height);
+                flags |= TextFormatFlags.Left;
+            }
+            TextRenderer.DrawText(g, Text, Font, tr, fore, flags);
         }
     }
 
