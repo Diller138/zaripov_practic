@@ -31,7 +31,8 @@ namespace GameAccountRental
 
         private ThemedTabControl tabs;
         private DataGridView dgvGames, dgvAccounts, dgvUsers, dgvOrders;
-        private Button btnAddGame, btnEditGame, btnDeleteGame;
+        private Button btnAddGame, btnEditGame, btnDeleteGame, btnFillRawg;
+        private bool rawgRunning;
         private Button btnAddAccount, btnEditAccount, btnDeleteAccount;
         private Button btnToggleUser;
         private Button btnExportExcel;
@@ -86,7 +87,10 @@ namespace GameAccountRental
                 if (id.HasValue) OpenGameEditor(id);
             };
             btnDeleteGame.Click += BtnDeleteGame_Click;
-            tabGames.Controls.Add(MakeButtonPanel(btnAddGame, btnEditGame, btnDeleteGame));
+            btnFillRawg = Theme.MakeButton("Заполнить описания из RAWG", BtnKind.Secondary);
+            btnFillRawg.Width = 280;
+            btnFillRawg.Click += BtnFillRawg_Click;
+            tabGames.Controls.Add(MakeButtonPanel(btnAddGame, btnEditGame, btnDeleteGame, btnFillRawg));
             tabs.TabPages.Add(tabGames);
 
             // ---------- Вкладка «Аккаунты» ----------
@@ -371,6 +375,116 @@ namespace GameAccountRental
             using (var f = new FormEditAccount(id))
             {
                 if (Dialogs.ShowDimmed(f, this) == DialogResult.OK) LoadAccounts();
+            }
+        }
+
+        // ---------- массовое заполнение описаний из RAWG ----------
+
+        private async void BtnFillRawg_Click(object sender, EventArgs e)
+        {
+            if (rawgRunning) return;
+
+            if (!DatabaseHelper.EnsureGameSchema())
+            {
+                Theme.Error("Не удалось добавить колонки description и rawg_id в таблицу game. Выполните вручную:\n" +
+                            "ALTER TABLE game ADD COLUMN IF NOT EXISTS description TEXT, ADD COLUMN IF NOT EXISTS rawg_id INTEGER;");
+                return;
+            }
+
+            // уникальные названия без описания (одна игра на разных платформах — один запрос)
+            var titles = new System.Collections.Generic.List<string>();
+            try
+            {
+                foreach (DataRow row in Query(
+                    "SELECT DISTINCT title FROM game WHERE description IS NULL OR description = '' ORDER BY title").Rows)
+                    titles.Add(Convert.ToString(row["title"]));
+            }
+            catch (Exception ex) { Theme.Error(ex.Message); return; }
+
+            if (titles.Count == 0)
+            {
+                Theme.Info("У всех игр уже есть описание.");
+                return;
+            }
+
+            int minutes = Math.Max(1, (int)Math.Ceiling(titles.Count / 25.0));   // ≈ 2.4 с на игру: запросы + перевод + пауза 1 с
+            if (Dialogs.Message(this, "Игр без описания: " + titles.Count + ". Для каждой будет выполнено 2 запроса к RAWG и перевод описания на русский, " +
+                    "это займёт около " + minutes + " мин. Продолжить?", "Заполнить описания из RAWG",
+                    MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes) return;
+
+            rawgRunning = true;
+            string oldText = btnFillRawg.Text;
+            btnFillRawg.Enabled = false;
+            int updated = 0, notFound = 0, failed = 0;
+            string lastError = null;
+            bool aborted = false;
+
+            try
+            {
+                for (int i = 0; i < titles.Count; i++)
+                {
+                    if (IsDisposed) return;
+                    btnFillRawg.Text = "Загрузка: " + (i + 1) + " / " + titles.Count + "...";
+
+                    try
+                    {
+                        RawgGameInfo info = await RawgApiHelper.SearchGameAsync(titles[i]);
+                        if (info == null) notFound++;
+                        else
+                        {
+                            UpdateGameFromRawg(titles[i], info);
+                            updated++;
+                        }
+                    }
+                    catch (RawgException ex)
+                    {
+                        failed++;
+                        lastError = ex.Message;
+                        if (ex.Fatal) { aborted = true; break; }   // неверный ключ / лимит — дальше нет смысла
+                    }
+                    catch (Exception ex)
+                    {
+                        failed++;
+                        lastError = ex.Message;
+                    }
+
+                    await System.Threading.Tasks.Task.Delay(1000);   // пауза между играми (RAWG + переводчик, чтобы не словить блокировку)
+                }
+            }
+            finally
+            {
+                rawgRunning = false;
+                if (!IsDisposed)
+                {
+                    btnFillRawg.Enabled = true;
+                    btnFillRawg.Text = oldText;
+                    LoadGames();
+                }
+            }
+
+            if (IsDisposed) return;
+            string msg = "Обновлено игр (по названию): " + updated + ".\nНе найдено в RAWG: " + notFound + ".\nОшибок: " + failed + ".";
+            if (aborted) msg += "\n\nЗагрузка остановлена: " + lastError;
+            else if (lastError != null) msg += "\nПоследняя ошибка: " + lastError;
+            if (aborted || failed > 0) Theme.Warn(msg); else Theme.Info(msg);
+        }
+
+        private static void UpdateGameFromRawg(string title, RawgGameInfo info)
+        {
+            using (var conn = new NpgsqlConnection(ConnStr))
+            using (var cmd = new NpgsqlCommand(
+                "UPDATE game SET description = @desc, rawg_id = @rawgId, " +
+                "cover_url = COALESCE(NULLIF(cover_url, ''), @cover) WHERE LOWER(title) = LOWER(@title)", conn))
+            {
+                cmd.Parameters.Add(new NpgsqlParameter("@desc", NpgsqlTypes.NpgsqlDbType.Text) { Value = info.Description ?? "" });
+                cmd.Parameters.Add(new NpgsqlParameter("@rawgId", NpgsqlTypes.NpgsqlDbType.Integer) { Value = info.Id });
+                cmd.Parameters.Add(new NpgsqlParameter("@cover", NpgsqlTypes.NpgsqlDbType.Text)
+                {
+                    Value = string.IsNullOrEmpty(info.CoverUrl) ? (object)DBNull.Value : info.CoverUrl
+                });
+                cmd.Parameters.Add(new NpgsqlParameter("@title", title));
+                conn.Open();
+                cmd.ExecuteNonQuery();
             }
         }
 

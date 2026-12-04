@@ -111,6 +111,44 @@ namespace GameAccountRental
         public static bool HasAvatarColumn { get { return EnsureUserColumn("avatar_path"); } }
         public static bool HasBlockReasonColumn { get { return EnsureUserColumn("block_reason"); } }
 
+        private static bool? _gameSchemaReady;
+
+        /// <summary>
+        /// Автоматическая миграция таблицы game: description TEXT и rawg_id INTEGER.
+        /// Безопасно вызывать сколько угодно раз. false — колонок нет и создать их не удалось.
+        /// </summary>
+        public static bool EnsureGameSchema()
+        {
+            if (_gameSchemaReady.HasValue) return _gameSchemaReady.Value;
+            try
+            {
+                using (var conn = CreateConnection())
+                {
+                    conn.Open();
+                    using (var cmd = new NpgsqlCommand(
+                        "ALTER TABLE game ADD COLUMN IF NOT EXISTS description TEXT, ADD COLUMN IF NOT EXISTS rawg_id INTEGER", conn))
+                        cmd.ExecuteNonQuery();
+                }
+                _gameSchemaReady = true;
+            }
+            catch
+            {
+                try
+                {
+                    using (var conn = CreateConnection())
+                    {
+                        conn.Open();
+                        using (var cmd = new NpgsqlCommand(
+                            "SELECT COUNT(*) FROM information_schema.columns " +
+                            "WHERE table_name = 'game' AND column_name IN ('description', 'rawg_id')", conn))
+                            _gameSchemaReady = Convert.ToInt32(cmd.ExecuteScalar()) == 2;
+                    }
+                }
+                catch { return false; }   // нет связи с БД — не запоминаем результат
+            }
+            return _gameSchemaReady.Value;
+        }
+
         private static string ColSelect(string col)
         {
             return EnsureUserColumn(col) ? "u." + col : "NULL::text AS " + col;

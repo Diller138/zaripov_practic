@@ -15,6 +15,9 @@ namespace GameAccountRental
             using (var splash = new FormSplash())
                 splash.ShowDialog();
 
+            // Автоматическое обновление структуры БД (game.description, game.rawg_id)
+            DatabaseHelper.EnsureGameSchema();
+
             // Главный цикл приложения
             while (true)
             {

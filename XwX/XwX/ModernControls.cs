@@ -109,6 +109,7 @@ namespace GameAccountRental
         private float _focusT;
         private FieldIcon _icon = FieldIcon.None;
         private int _rightReserve;
+        private bool _multiline, _display;
 
         public ModernTextBox()
         {
@@ -140,13 +141,36 @@ namespace GameAccountRental
         }
 
         // ---------- API, совместимое с TextBox ----------
-        public override string Text { get { return _tb.Text; } set { _tb.Text = value; } }
+        public override string Text
+        {
+            get { return _tb.Text; }
+            set { _tb.Text = _multiline && value != null ? value.Replace("\r\n", "\n").Replace("\n", "\r\n") : value; }
+        }
         public bool ReadOnly { get { return _tb.ReadOnly; } set { _tb.ReadOnly = value; ApplyColors(); } }
         public int MaxLength { get { return _tb.MaxLength; } set { _tb.MaxLength = value; } }
         public bool UseSystemPasswordChar { get { return _tb.UseSystemPasswordChar; } set { _tb.UseSystemPasswordChar = value; } }
         public HorizontalAlignment TextAlign { get { return _tb.TextAlign; } set { _tb.TextAlign = value; } }
         public string Placeholder { get { return _tb.Cue; } set { _tb.Cue = value ?? ""; _tb.Invalidate(); } }
         public FieldIcon Icon { get { return _icon; } set { _icon = value; LayoutInner(); Invalidate(); } }
+
+        /// <summary>Многострочное поле (описание): перенос слов, вертикальная прокрутка. Высоту задаёт Height.</summary>
+        public bool Multiline
+        {
+            get { return _multiline; }
+            set
+            {
+                _multiline = value;
+                _tb.Multiline = value;
+                _tb.WordWrap = value;
+                _tb.AcceptsReturn = value;
+                _tb.ScrollBars = value ? ScrollBars.Vertical : ScrollBars.None;
+                LayoutInner();
+                Invalidate();
+            }
+        }
+
+        /// <summary>true — ReadOnly-поле выглядит как обычное (читаемый текст), а не как серое неактивное.</summary>
+        public bool ReadOnlyKeepsStyle { get { return _display; } set { _display = value; ApplyColors(); } }
 
         public void Clear() { _tb.Clear(); }
         public void SelectAll() { _tb.SelectAll(); }
@@ -157,7 +181,7 @@ namespace GameAccountRental
         public new event EventHandler Leave { add { _tb.Leave += value; } remove { _tb.Leave -= value; } }
 
         // ---------- тема ----------
-        private bool Active { get { return Enabled && !_tb.ReadOnly; } }
+        private bool Active { get { return Enabled && (!_tb.ReadOnly || _display); } }
         private Color FieldColor { get { return Active ? Theme.InputBg : Theme.Bg; } }
 
         public void ApplyColors()
@@ -185,8 +209,14 @@ namespace GameAccountRental
         {
             if (_tb == null) return;
             int left = _icon == FieldIcon.None ? Padding.Left : 12 + 16 + 10;
+            int w = Math.Max(10, Width - left - Padding.Right - _rightReserve);
+            if (_multiline)
+            {
+                _tb.SetBounds(left, 10, w, Math.Max(20, Height - 20));
+                return;
+            }
             int h = _tb.PreferredHeight;
-            _tb.SetBounds(left, Math.Max(0, (Height - h) / 2), Math.Max(10, Width - left - Padding.Right - _rightReserve), h);
+            _tb.SetBounds(left, Math.Max(0, (Height - h) / 2), w, h);
         }
 
         protected override void OnResize(EventArgs e) { base.OnResize(e); LayoutInner(); }
@@ -216,7 +246,7 @@ namespace GameAccountRental
             }
 
             if (_icon != FieldIcon.None)
-                DrawIcon(g, _icon, 12f, (Height - 16f) / 2f, Theme.Lerp(Theme.Muted, Theme.Accent, _focusT));
+                DrawIcon(g, _icon, 12f, _multiline ? 14f : (Height - 16f) / 2f, Theme.Lerp(Theme.Muted, Theme.Accent, _focusT));
 
             PaintExtra(g);
         }

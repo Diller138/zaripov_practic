@@ -207,7 +207,7 @@ namespace GameAccountRental
 
                     int count = 0;
                     using (var cmd = new NpgsqlCommand(
-                        "SELECT g.title, g.genre, g.cover_url " +
+                        "SELECT g.id, g.title, g.genre, g.cover_url " +
                         "FROM game g JOIN account_game ag ON ag.game_id = g.id " +
                         "WHERE ag.account_id = @id ORDER BY g.title", conn))
                     {
@@ -217,6 +217,7 @@ namespace GameAccountRental
                             while (r.Read())
                             {
                                 flowGames.Controls.Add(MakeGameCard(
+                                    Convert.ToInt32(r["id"]),
                                     Convert.ToString(r["title"]),
                                     r["genre"] == DBNull.Value ? "" : Convert.ToString(r["genre"]),
                                     r["cover_url"] == DBNull.Value ? "" : Convert.ToString(r["cover_url"])));
@@ -238,7 +239,20 @@ namespace GameAccountRental
             }
         }
 
-        private Control MakeGameCard(string title, string genre, string coverUrl)
+        private void OpenGameInfo(int gameId)
+        {
+            try
+            {
+                using (var f = new FormGameDetails(gameId))
+                    Dialogs.ShowDimmed(f, this);
+            }
+            catch (Exception ex)
+            {
+                Theme.Error(ex.Message);
+            }
+        }
+
+        private Control MakeGameCard(int gameId, string title, string genre, string coverUrl)
         {
             // карточка с мягкой тенью (внутренняя область 220×206 + поля под тень)
             var card = new CardPanel
@@ -283,6 +297,14 @@ namespace GameAccountRental
             card.Controls.Add(pb);
             card.Controls.Add(lblTitle);
             card.Controls.Add(lblGenre);
+
+            // клик по карточке — окно с подробной информацией об игре
+            EventHandler open = (sender, args) => OpenGameInfo(gameId);
+            foreach (Control c in new Control[] { card, pb, lblTitle, lblGenre })
+            {
+                c.Cursor = Cursors.Hand;
+                c.Click += open;
+            }
             return card;
         }
     }
