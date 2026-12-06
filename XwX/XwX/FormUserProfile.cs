@@ -121,10 +121,10 @@ namespace GameAccountRental
                     "       o.total_price AS \"Сумма\", s.name AS \"Статус\", " +
                     "       CASE WHEN s.name = 'выдан' AND CURRENT_DATE <= o.end_date THEN a.login " +
                     "            WHEN s.name = 'завершён' OR (s.name = 'выдан' AND CURRENT_DATE > o.end_date) THEN 'Срок истёк' " +
-                    "            ELSE '—' END AS \"Логин от игры\", " +
+                    "            ELSE '—' END AS \"Логин от аккаунта\", " +
                     "       CASE WHEN s.name = 'выдан' AND CURRENT_DATE <= o.end_date THEN a.password " +
                     "            WHEN s.name = 'завершён' OR (s.name = 'выдан' AND CURRENT_DATE > o.end_date) THEN 'Срок истёк' " +
-                    "            ELSE '—' END AS \"Пароль от игры\" " +
+                    "            ELSE '—' END AS \"Пароль от аккаунта\" " +
                     "FROM orders o " +
                     "JOIN account a      ON a.id = o.account_id " +
                     "JOIN platform p     ON p.id = a.platform_id " +

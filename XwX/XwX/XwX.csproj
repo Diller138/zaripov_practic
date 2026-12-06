@@ -104,6 +104,7 @@
     <Compile Include="AuthArt.cs">
       <SubType>Component</SubType>
     </Compile>
+    <Compile Include="ContextMenus.cs" />
     <Compile Include="EmptyState.cs">
       <SubType>Component</SubType>
     </Compile>
@@ -121,7 +122,7 @@
       <SubType>Form</SubType>
     </Compile>
     <Compile Include="FormGameDetails.cs">
-      <SubType>Form</SubType>
+      <SubType>Component</SubType>
     </Compile>
     <Compile Include="FormLogin.cs">
       <SubType>Form</SubType>

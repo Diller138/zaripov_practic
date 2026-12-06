@@ -171,7 +171,7 @@ namespace GameAccountRental
         private static readonly Regex EmailRx = new Regex(@"^[^@\s]+@[^@\s]+\.[^@\s]{2,}$", RegexOptions.Compiled);
 
         private readonly AvatarPicker _picker;
-        private readonly ModernTextBox _txtLogin, _txtEmail, _txtOld, _txtNew, _txtConfirm;
+        private readonly ModernTextBox _txtLogin, _txtEmail;
         private Bitmap _pending;       // новая, ещё не сохранённая аватарка
         private bool _remove;          // пользователь нажал «Убрать фото»
 
@@ -181,12 +181,12 @@ namespace GameAccountRental
             UserInfo u = Session.CurrentUser;
 
             // две карточки рядом: «Профиль» и «Смена пароля»
-            var wrap = new Panel { Width = 824, Height = 500, Tag = Skin.Bg };
+            var wrap = new Panel { Width = 400, Height = 540, Tag = Skin.Bg };
             Controls.Add(wrap);
             Theme.CenterIn(this, wrap);
 
             // ---------- карточка «Профиль» ----------
-            var left = new Panel { Left = 0, Top = 0, Width = 400, Height = 500, Tag = Skin.Surface };
+            var left = new Panel { Left = 0, Top = 0, Width = 400, Height = 540, Tag = Skin.Surface };
             wrap.Controls.Add(left);
 
             _picker = new AvatarPicker { Left = (400 - 128) / 2, Top = 24, Login = u.Login };
@@ -225,37 +225,11 @@ namespace GameAccountRental
             btnSave.Click += SaveProfile;
             left.Controls.Add(btnSave);
 
-            // ---------- карточка «Смена пароля» ----------
-            var right = new Panel { Left = 424, Top = 0, Width = 400, Height = 500, Tag = Skin.Surface };
-            wrap.Controls.Add(right);
-
-            right.Controls.Add(new Label
-            {
-                Text = "Смена пароля",
-                Font = new Font("Segoe UI", 14f, FontStyle.Bold),
-                Left = 40,
-                Top = 28,
-                Width = 320,
-                Height = 30
-            });
-            right.Controls.Add(Theme.Mark(new Label
-            {
-                Text = "Для смены пароля нужно ввести текущий пароль.",
-                Left = 40,
-                Top = 60,
-                Width = 320,
-                Height = 40
-            }, Skin.Muted));
-
-            AddField(right, "Текущий пароль", 112, out _txtOld, FieldIcon.Lock, true);
-            AddField(right, "Новый пароль", 188, out _txtNew, FieldIcon.Lock, true);
-            AddField(right, "Повторите новый пароль", 264, out _txtConfirm, FieldIcon.Lock, true);
-            Theme.SetPlaceholder(_txtNew, "Не короче 6 символов");
-
-            var btnPass = Theme.MakeButton("Сменить пароль", BtnKind.Primary);
-            btnPass.SetBounds(40, 356, 320, 46);
-            btnPass.Click += ChangePassword;
-            right.Controls.Add(btnPass);
+            // вместо постоянной формы — кнопка, открывающая модальное окно смены пароля
+            var btnPwd = Theme.MakeButton("Сменить пароль", BtnKind.Secondary);
+            btnPwd.SetBounds(40, 468, 320, 42);
+            btnPwd.Click += (s, e) => OpenPasswordDialog();
+            left.Controls.Add(btnPwd);
         }
 
         private static void AddField(Panel host, string caption, int top, out ModernTextBox box, FieldIcon icon, bool password)
@@ -356,30 +330,80 @@ namespace GameAccountRental
             }
         }
 
-        private void ChangePassword(object sender, EventArgs e)
+        private void OpenPasswordDialog()
         {
-            string oldPwd = _txtOld.Text, newPwd = _txtNew.Text;
+            using (var f = new FormChangePassword())
+                Dialogs.ShowDimmed(f, FindForm());
+        }
+    }
 
-            if (oldPwd.Length == 0)
+    /// <summary>Модальное окно смены пароля: текущий, новый, повтор.</summary>
+    public class FormChangePassword : Form
+    {
+        private readonly ModernTextBox _old, _new, _confirm;
+
+        public FormChangePassword()
+        {
+            Font = new Font("Segoe UI", 10f);
+            FormBorderStyle = FormBorderStyle.None;
+            StartPosition = FormStartPosition.CenterParent;
+            ShowInTaskbar = false;
+            ClientSize = new Size(460, 372);
+
+            var card = new Panel { Dock = DockStyle.Fill, Tag = Skin.Surface };
+            card.Paint += (s, e) =>
             {
-                Theme.Warn("Введите текущий пароль.");
-                return;
-            }
-            if (newPwd.Length <= 5)
+                using (var pen = new Pen(Theme.Border))
+                    e.Graphics.DrawRectangle(pen, 0, 0, card.Width - 1, card.Height - 1);
+            };
+            Controls.Add(card);
+
+            card.Controls.Add(new Label
             {
-                Theme.Warn("Новый пароль должен быть длиннее 5 символов.");
-                return;
-            }
-            if (newPwd != _txtConfirm.Text)
-            {
-                Theme.Warn("Новый пароль и подтверждение не совпадают.");
-                return;
-            }
-            if (newPwd == oldPwd)
-            {
-                Theme.Warn("Новый пароль совпадает с текущим.");
-                return;
-            }
+                Text = "Смена пароля",
+                Font = new Font("Segoe UI", 13f, FontStyle.Bold),
+                Left = 24,
+                Top = 20,
+                Width = 412,
+                Height = 30
+            });
+
+            AddField(card, "Текущий пароль", 62, out _old);
+            AddField(card, "Новый пароль", 136, out _new);
+            AddField(card, "Повторите новый пароль", 210, out _confirm);
+            Theme.SetPlaceholder(_new, "Не короче 6 символов");
+
+            var btnCancel = Theme.MakeButton("Отмена", BtnKind.Secondary);
+            btnCancel.SetBounds(460 - 24 - 120 - 10 - 104, 304, 104, 40);
+            btnCancel.DialogResult = DialogResult.Cancel;
+            var btnSave = Theme.MakeButton("Сохранить", BtnKind.Primary);
+            btnSave.SetBounds(460 - 24 - 120, 304, 120, 40);
+            btnSave.Click += Save;
+            card.Controls.Add(btnCancel);
+            card.Controls.Add(btnSave);
+
+            AcceptButton = btnSave;
+            CancelButton = btnCancel;
+            Theme.Apply(this);
+            Shown += (s, e) => _old.Focus();
+        }
+
+        private static void AddField(Panel host, string caption, int top, out ModernTextBox box)
+        {
+            host.Controls.Add(Theme.Mark(new Label { Text = caption, Left = 26, Top = top, Width = 400, Height = 22 }, Skin.Muted));
+            box = new ModernTextBox { Icon = FieldIcon.Lock, UseSystemPasswordChar = true };
+            box.SetBounds(24, top + 24, 412, 42);
+            host.Controls.Add(box);
+        }
+
+        private void Save(object sender, EventArgs e)
+        {
+            string oldPwd = _old.Text, newPwd = _new.Text;
+
+            if (oldPwd.Length == 0) { Theme.Warn("Введите текущий пароль."); return; }
+            if (newPwd.Length <= 5) { Theme.Warn("Новый пароль должен быть длиннее 5 символов."); return; }
+            if (newPwd != _confirm.Text) { Theme.Warn("Новый пароль и подтверждение не совпадают."); return; }
+            if (newPwd == oldPwd) { Theme.Warn("Новый пароль совпадает с текущим."); return; }
 
             try
             {
@@ -390,8 +414,8 @@ namespace GameAccountRental
                     return;
                 }
                 Session.CurrentUser.PasswordHash = newHash;
-                _txtOld.Clear(); _txtNew.Clear(); _txtConfirm.Clear();
                 Theme.Info("Пароль изменён.");
+                DialogResult = DialogResult.OK;
             }
             catch (Exception ex)
             {

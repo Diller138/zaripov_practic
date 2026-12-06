@@ -16,7 +16,6 @@ namespace GameAccountRental
         private SegmentedControl segStatus;
         private ModernComboBox cmbDate, cmbSort;
         private DataGridView dgv;
-        private OrderActionsColumn actions;
         private bool ready;
 
         public FormManager()
@@ -52,9 +51,8 @@ namespace GameAccountRental
                               EmptyIcon.Document);
             tabOrders.Controls.Add(dgv);           // Fill первым
 
-            // inline-кнопки «Принять / Выдать / Отклонить» прямо в строке
-            actions = new OrderActionsColumn(dgv);
-            actions.ActionClicked += OnOrderAction;
+            // контекстное меню по правому клику на строке заказа
+            BuildOrderMenu();
 
             // панель фильтров
             var toolbar = new FlowLayoutPanel
@@ -177,22 +175,55 @@ namespace GameAccountRental
                 if (dgv.Columns["id"] != null)
                     dgv.Columns["id"].Visible = false;
 
+                // сортировка по клику на заголовок отключена — порядок задаётся только фильтрами сверху
                 foreach (DataGridViewColumn col in dgv.Columns)
-                    if (col.Name != OrderActionsColumn.ColName)     // колонка с иконками не сортируется
-                        col.SortMode = DataGridViewColumnSortMode.Automatic;
+                    col.SortMode = DataGridViewColumnSortMode.NotSortable;
 
                 if (dgv.Columns["Дата создания"] != null) dgv.Columns["Дата создания"].DefaultCellStyle.Format = "dd.MM.yyyy HH:mm";
                 if (dgv.Columns["Начало"] != null) dgv.Columns["Начало"].DefaultCellStyle.Format = "dd.MM.yyyy";
                 if (dgv.Columns["Конец"] != null) dgv.Columns["Конец"].DefaultCellStyle.Format = "dd.MM.yyyy";
                 if (dgv.Columns["Сумма"] != null) dgv.Columns["Сумма"].DefaultCellStyle.Format = "N2";
 
-                actions.Ensure();     // колонка с иконками действий
                 restoreGrid();        // возвращаем скролл / выбор / сортировку
             }
             catch (Exception ex)
             {
                 Theme.Error(ex.Message);
             }
+        }
+
+        private ToolStripMenuItem miAccept, miIssue, miReject;
+
+        private void BuildOrderMenu()
+        {
+            var menu = ThemedMenu.Create();
+            miAccept = ThemedMenu.Item("Принять", (s, e) => RunAction(OrderAction.Accept));
+            miIssue = ThemedMenu.Item("Выдать", (s, e) => RunAction(OrderAction.Issue));
+            miReject = ThemedMenu.Item("Отклонить", (s, e) => RunAction(OrderAction.Reject), true);
+            menu.Items.Add(miAccept);
+            menu.Items.Add(miIssue);
+            menu.Items.Add(new ToolStripSeparator());
+            menu.Items.Add(miReject);
+
+            menu.Opening += (s, e) =>
+            {
+                if (!GridMenu.SelectRowUnderCursor(dgv)) { e.Cancel = true; return; }
+
+                // доступность пунктов зависит от текущего статуса заказа
+                string status = (Convert.ToString(dgv.CurrentRow.Cells["Статус"].Value) ?? "").Trim().ToLowerInvariant();
+                miAccept.Enabled = status == "создан";
+                miIssue.Enabled = status == "принят";
+                miReject.Enabled = status == "создан" || status == "принят";
+            };
+            dgv.ContextMenuStrip = menu;
+            foreach (Control c in dgv.Controls)
+                if (c is EmptyStatePanel) c.ContextMenuStrip = menu;
+        }
+
+        private void RunAction(OrderAction action)
+        {
+            if (dgv.CurrentRow == null) return;
+            OnOrderAction(Convert.ToInt32(dgv.CurrentRow.Cells["id"].Value), action);
         }
 
         private void OnOrderAction(int orderId, OrderAction action)

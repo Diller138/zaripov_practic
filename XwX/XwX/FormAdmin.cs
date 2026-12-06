@@ -31,9 +31,9 @@ namespace GameAccountRental
 
         private ThemedTabControl tabs;
         private DataGridView dgvGames, dgvAccounts, dgvUsers, dgvOrders;
-        private Button btnAddGame, btnEditGame, btnDeleteGame, btnFillRawg;
+        private Button btnAddGame, btnFillRawg;
         private bool rawgRunning;
-        private Button btnAddAccount, btnEditAccount, btnDeleteAccount;
+        private Button btnAddAccount;
         private Button btnToggleUser;
         private Button btnExportExcel;
 
@@ -77,20 +77,15 @@ namespace GameAccountRental
                     OpenGameEditor(Convert.ToInt32(dgvGames.Rows[e.RowIndex].Cells["id"].Value));
             };
             tabGames.Controls.Add(dgvGames);
-            btnAddGame = Theme.MakeButton("Добавить", BtnKind.Primary);
-            btnEditGame = Theme.MakeButton("Изменить", BtnKind.Secondary);
-            btnDeleteGame = Theme.MakeButton("Удалить", BtnKind.Danger);
+            btnAddGame = Theme.MakeAddButton("Добавить игру");
             btnAddGame.Click += (s, e) => OpenGameEditor(null);
-            btnEditGame.Click += (s, e) =>
-            {
-                int? id = GetSelectedId(dgvGames);
-                if (id.HasValue) OpenGameEditor(id);
-            };
-            btnDeleteGame.Click += BtnDeleteGame_Click;
+            MakeRowMenu(dgvGames, "Добавить игру", () => OpenGameEditor(null),
+                () => { int? id = GetSelectedId(dgvGames); if (id.HasValue) OpenGameEditor(id); },
+                () => BtnDeleteGame_Click(null, EventArgs.Empty));
             btnFillRawg = Theme.MakeButton("Заполнить описания из RAWG", BtnKind.Secondary);
             btnFillRawg.Width = 280;
             btnFillRawg.Click += BtnFillRawg_Click;
-            tabGames.Controls.Add(MakeButtonPanel(btnAddGame, btnEditGame, btnDeleteGame, btnFillRawg));
+            tabGames.Controls.Add(MakeButtonPanel(btnAddGame, btnFillRawg));
             tabs.TabPages.Add(tabGames);
 
             // ---------- Вкладка «Аккаунты» ----------
@@ -103,17 +98,12 @@ namespace GameAccountRental
                     OpenAccountEditor(Convert.ToInt32(dgvAccounts.Rows[e.RowIndex].Cells["id"].Value));
             };
             tabAccounts.Controls.Add(dgvAccounts);
-            btnAddAccount = Theme.MakeButton("Добавить", BtnKind.Primary);
-            btnEditAccount = Theme.MakeButton("Изменить", BtnKind.Secondary);
-            btnDeleteAccount = Theme.MakeButton("Удалить", BtnKind.Danger);
+            btnAddAccount = Theme.MakeAddButton("Добавить аккаунт");
             btnAddAccount.Click += (s, e) => OpenAccountEditor(null);
-            btnEditAccount.Click += (s, e) =>
-            {
-                int? id = GetSelectedId(dgvAccounts);
-                if (id.HasValue) OpenAccountEditor(id);
-            };
-            btnDeleteAccount.Click += BtnDeleteAccount_Click;
-            tabAccounts.Controls.Add(MakeButtonPanel(btnAddAccount, btnEditAccount, btnDeleteAccount));
+            MakeRowMenu(dgvAccounts, "Добавить аккаунт", () => OpenAccountEditor(null),
+                () => { int? id = GetSelectedId(dgvAccounts); if (id.HasValue) OpenAccountEditor(id); },
+                () => BtnDeleteAccount_Click(null, EventArgs.Empty));
+            tabAccounts.Controls.Add(MakeButtonPanel(btnAddAccount));
             tabs.TabPages.Add(tabAccounts);
 
             // ---------- Вкладка «Пользователи» ----------
@@ -126,6 +116,25 @@ namespace GameAccountRental
             btnToggleUser.Width = 200;
             btnToggleUser.Click += BtnToggleUser_Click;
             tabUsers.Controls.Add(MakeButtonPanel(btnToggleUser));
+
+            // контекстное меню пользователей: блокировка / разблокировка выбранной строки
+            var usersMenu = ThemedMenu.Create();
+            var miToggle = ThemedMenu.Item("Заблокировать", (s, e) => BtnToggleUser_Click(null, EventArgs.Empty));
+            usersMenu.Items.Add(miToggle);
+            usersMenu.Opening += (s, e) =>
+            {
+                bool has = GridMenu.SelectRowUnderCursor(dgvUsers);
+                miToggle.Enabled = has;
+                if (has && dgvUsers.Columns["Статус"] != null)
+                {
+                    bool active = Convert.ToString(dgvUsers.CurrentRow.Cells["Статус"].Value) == "Активен";
+                    miToggle.Text = active ? "Заблокировать" : "Разблокировать";
+                    miToggle.Tag = active ? (object)ThemedMenu.DangerColor : null;
+                }
+            };
+            dgvUsers.ContextMenuStrip = usersMenu;
+            foreach (Control c in dgvUsers.Controls)
+                if (c is EmptyStatePanel) c.ContextMenuStrip = usersMenu;
             tabs.TabPages.Add(tabUsers);
 
             // ---------- Вкладка «Заказы» (только чтение) ----------
@@ -192,6 +201,29 @@ namespace GameAccountRental
             };
             Theme.StyleGrid(g);
             return g;
+        }
+
+        /// <summary>Контекстное меню строки таблицы: «Добавить», «Изменить», «Удалить» (последние два — только при выбранной строке).</summary>
+        private static void MakeRowMenu(DataGridView dgv, string addText, Action add, Action edit, Action delete)
+        {
+            var menu = ThemedMenu.Create();
+            var miAdd = ThemedMenu.Item(addText, (s, e) => add());
+            var miEdit = ThemedMenu.Item("Изменить", (s, e) => edit());
+            var miDelete = ThemedMenu.Item("Удалить", (s, e) => delete(), true);
+            menu.Items.Add(miAdd);
+            menu.Items.Add(new ToolStripSeparator());
+            menu.Items.Add(miEdit);
+            menu.Items.Add(miDelete);
+
+            menu.Opening += (s, e) =>
+            {
+                bool has = GridMenu.SelectRowUnderCursor(dgv);
+                miEdit.Enabled = has;
+                miDelete.Enabled = has;
+            };
+            dgv.ContextMenuStrip = menu;
+            foreach (Control c in dgv.Controls)          // правый клик по заглушке «пока нет…» тоже открывает меню
+                if (c is EmptyStatePanel) c.ContextMenuStrip = menu;
         }
 
         private static FlowLayoutPanel MakeButtonPanel(params Button[] buttons)

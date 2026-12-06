@@ -20,7 +20,7 @@ namespace GameAccountRental
             public bool Checked;
         }
 
-        private const int CardW = 164, CardH = 156, Gap = 12, CoverH = 88;
+        private const int CardW = 150, CardH = 146, Gap = 8, CoverH = 80;
         private static readonly Font NameFont = new Font("Segoe UI Semibold", 9.5f);
 
         private List<GameItem> _items = new List<GameItem>();
@@ -159,16 +159,16 @@ namespace GameAccountRental
                 return;
             }
 
-            g.TranslateTransform(AutoScrollPosition.X, AutoScrollPosition.Y);
-            var visible = new Rectangle(-AutoScrollPosition.X, -AutoScrollPosition.Y, ClientSize.Width, ClientSize.Height);
-
+            // ВАЖНО: TextRenderer игнорирует Graphics.Transform, поэтому смещение прокрутки применяем
+            // к координатам карточек напрямую — иначе названия «слетают» при прокрутке.
+            Point off = AutoScrollPosition;
             for (int i = 0; i < _items.Count; i++)
             {
                 Rectangle r = CardRect(i);
-                if (!r.IntersectsWith(visible)) continue;
+                r.Offset(off.X, off.Y);
+                if (!r.IntersectsWith(ClientRectangle)) continue;
                 DrawCard(g, _items[i], r, i == _hover);
             }
-            g.ResetTransform();
         }
 
         private void DrawCard(Graphics g, GameItem it, Rectangle r, bool hover)

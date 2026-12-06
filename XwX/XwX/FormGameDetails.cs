@@ -5,14 +5,29 @@ using System.Windows.Forms;
 
 namespace GameAccountRental
 {
-    /// <summary>Всплывающее окно с подробной информацией об игре (обложка, жанр, платформа, описание).</summary>
+    /// <summary>Панель с общей прокруткой (колесо мыши работает при наведении).</summary>
+    internal class ScrollPanel : Panel
+    {
+        public ScrollPanel()
+        {
+            SetStyle(ControlStyles.Selectable, true);
+            AutoScroll = true;
+        }
+
+        protected override void OnMouseEnter(EventArgs e) { base.OnMouseEnter(e); Focus(); }
+        protected override void OnMouseDown(MouseEventArgs e) { base.OnMouseDown(e); Focus(); }
+    }
+
+    /// <summary>Всплывающее окно с подробной информацией об игре. Прокручивается страница целиком.</summary>
     public class FormGameDetails : Form
     {
         private const string ConnStr = "Host=localhost;Port=5432;Database=MyDataBase;Username=user1;Password=12345678";
+        private const int Pad = 24;
 
+        private ScrollPanel scroller;
+        private FlowLayoutPanel flow;
         private PictureBox pbCover;
-        private Label lblTitle, lblMeta;
-        private ModernTextBox txtDescription;
+        private Label lblTitle, lblMeta, lblCaption, lblDesc;
         private string _coverUrl = "";
 
         public FormGameDetails(int gameId)
@@ -45,68 +60,83 @@ namespace GameAccountRental
 
             this.Controls.Add(Theme.MakeHeader("Информация об игре", false));
 
-            // карточка
-            var card = new Panel { Dock = DockStyle.Fill, Tag = Skin.Surface, Padding = new Padding(24) };
-            card.Paint += (s, e) =>
+            // Карточка с ОДНОЙ общей полосой прокрутки: внутри — вертикальный стек блоков, у описания своего ползунка нет
+            scroller = new ScrollPanel { Dock = DockStyle.Fill, Tag = Skin.Surface };
+            host.Controls.Add(scroller);
+
+            flow = new FlowLayoutPanel
             {
-                using (var pen = new Pen(Theme.Border))
-                    e.Graphics.DrawRectangle(pen, 0, 0, card.Width - 1, card.Height - 1);
+                FlowDirection = FlowDirection.TopDown,
+                WrapContents = false,
+                AutoSize = true,
+                AutoSizeMode = AutoSizeMode.GrowAndShrink,
+                Location = new Point(0, 0),
+                Padding = new Padding(Pad),
+                Tag = Skin.Surface
             };
-            host.Controls.Add(card);
+            scroller.Controls.Add(flow);
 
-            // порядок: Fill -> Top (последний Top окажется выше всех)
-            txtDescription = new ModernTextBox
-            {
-                Dock = DockStyle.Fill,
-                Multiline = true,
-                ReadOnly = true,
-                ReadOnlyKeepsStyle = true,       // читаемый текст, а не «серое неактивное поле»
-                Margin = new Padding(0)
-            };
-            txtDescription.MouseEnter += (s, e) => txtDescription.Focus();   // колесо мыши прокручивает описание
-            card.Controls.Add(txtDescription);
-
-            card.Controls.Add(new Label
-            {
-                Text = "Описание",
-                Dock = DockStyle.Top,
-                Height = 34,
-                Font = new Font("Segoe UI", 11f, FontStyle.Bold),
-                TextAlign = ContentAlignment.BottomLeft
-            });
-
-            var info = new Panel { Dock = DockStyle.Top, Height = 78, Tag = Skin.Surface };
+            pbCover = new PictureBox { Height = 260, SizeMode = PictureBoxSizeMode.Zoom, Margin = new Padding(0, 0, 0, 12) };
             lblTitle = new Label
             {
-                Dock = DockStyle.Top,
                 Height = 44,
                 Font = new Font("Segoe UI", 18f, FontStyle.Bold),
                 AutoEllipsis = true,
-                TextAlign = ContentAlignment.BottomLeft
+                UseMnemonic = false,
+                TextAlign = ContentAlignment.BottomLeft,
+                Margin = new Padding(0)
             };
             lblMeta = Theme.Mark(new Label
             {
-                Dock = DockStyle.Fill,
-                TextAlign = ContentAlignment.TopLeft,
-                Padding = new Padding(0, 6, 0, 0)
+                Height = 30,
+                UseMnemonic = false,
+                TextAlign = ContentAlignment.MiddleLeft,
+                Margin = new Padding(0, 0, 0, 8)
             }, Skin.Muted);
-            info.Controls.Add(lblMeta);
-            info.Controls.Add(lblTitle);
-            card.Controls.Add(info);
-
-            pbCover = new PictureBox
+            lblCaption = new Label
             {
-                Dock = DockStyle.Top,
-                Height = 260,
-                SizeMode = PictureBoxSizeMode.Zoom
+                Text = "Описание",
+                Height = 34,
+                Font = new Font("Segoe UI", 11f, FontStyle.Bold),
+                TextAlign = ContentAlignment.BottomLeft,
+                Margin = new Padding(0, 0, 0, 4)
             };
-            card.Controls.Add(pbCover);
+            lblDesc = new Label
+            {
+                AutoSize = false,
+                UseMnemonic = false,
+                Font = new Font("Segoe UI", 10.5f),
+                Margin = new Padding(0)
+            };
+
+            flow.Controls.Add(pbCover);
+            flow.Controls.Add(lblTitle);
+            flow.Controls.Add(lblMeta);
+            flow.Controls.Add(lblCaption);
+            flow.Controls.Add(lblDesc);
+
+            scroller.Resize += (s, e) => LayoutWidths();
 
             Theme.Apply(this);
 
             ImageCache.Loaded += OnCoverLoaded;
             this.FormClosed += (s, e) => ImageCache.Loaded -= OnCoverLoaded;
             LoadGame(gameId);
+            LayoutWidths();
+        }
+
+        /// <summary>Ширина блоков = ширине окна; высота описания считается по тексту (переносы строк).</summary>
+        private void LayoutWidths()
+        {
+            if (flow == null) return;
+            int w = Math.Max(300, scroller.ClientSize.Width - 2 * Pad);
+            flow.SuspendLayout();
+            pbCover.Width = lblTitle.Width = lblMeta.Width = lblCaption.Width = lblDesc.Width = w;
+
+            Size sz = TextRenderer.MeasureText(lblDesc.Text ?? "", lblDesc.Font, new Size(w, int.MaxValue),
+                TextFormatFlags.WordBreak | TextFormatFlags.NoPrefix);
+            lblDesc.Height = Math.Max(24, sz.Height + 16);
+            flow.ResumeLayout(true);
         }
 
         private void OnCoverLoaded()
@@ -144,7 +174,15 @@ namespace GameAccountRental
                         pbCover.Image = ImageCache.Get(_coverUrl, new Size(720, 260));
 
                         string desc = r["description"] == DBNull.Value ? "" : Convert.ToString(r["description"]).Trim();
-                        txtDescription.Text = desc.Length > 0 ? desc : "Описание пока не добавлено";
+                        if (desc.Length > 0)
+                        {
+                            lblDesc.Text = desc.Replace("\r\n", "\n").Replace("\n", "\r\n");
+                        }
+                        else
+                        {
+                            lblDesc.Text = "Описание пока не добавлено";
+                            lblDesc.ForeColor = Theme.Muted;
+                        }
                     }
                 }
             }

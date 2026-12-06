@@ -26,7 +26,7 @@ namespace GameAccountRental
             this.Font = new Font("Segoe UI", 10f);
             this.StartPosition = FormStartPosition.CenterParent;
             this.MinimumSize = new Size(800, 600);
-            this.ClientSize = new Size(900, 700);
+            this.ClientSize = new Size(1100, 720);
             string title = accountId.HasValue ? "Редактирование аккаунта" : "Новый аккаунт";
             this.Text = "";   // заголовок показывает кастомная шапка
 
@@ -35,13 +35,13 @@ namespace GameAccountRental
             this.Controls.Add(Theme.MakeHeader(title, false));
 
             // Карточка тянется по высоте, ширина ограничена
-            var card = Theme.MakeCard(680);
+            var card = Theme.MakeCard(1040);
             card.Padding = new Padding(24);
             host.Controls.Add(card);
 
             Action placeCard = () =>
             {
-                card.Width = Math.Max(300, Math.Min(680, host.ClientSize.Width - 32));
+                card.Width = Math.Max(300, Math.Min(1040, host.ClientSize.Width - 32));
                 card.Height = Math.Max(300, host.ClientSize.Height - 32);
                 card.Left = Math.Max(0, (host.ClientSize.Width - card.Width) / 2);
                 card.Top = 16;

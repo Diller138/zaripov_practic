@@ -19,7 +19,8 @@ namespace GameAccountRental
         };
 
         private ModernTextBox txtId, txtTitle, txtCoverUrl, txtDescription;
-        private ModernComboBox cmbGenre, cmbPlatform;
+        private ModernComboText cmbGenre;      // поле + выпадающий список жанров (можно вписать свой)
+        private ModernComboBox cmbPlatform;
         private Button btnSave, btnRawg;
         private CheckBox chkAllPlatforms;
         private TableLayoutPanel table;
@@ -60,16 +61,16 @@ namespace GameAccountRental
 
             txtId = new ModernTextBox { ReadOnly = true };   // ID менять нельзя — серое, неактивное поле
             txtTitle = new ModernTextBox();
-            cmbGenre = new ModernComboBox();
+            cmbGenre = new ModernComboText();
             txtCoverUrl = new ModernTextBox();
             cmbPlatform = new ModernComboBox();
             txtDescription = new ModernTextBox { Multiline = true, Height = 140 };
 
             Theme.StyleInput(txtId);
             Theme.StyleInput(txtTitle);
-            Theme.StyleCombo(cmbGenre);
-            cmbGenre.DropDownStyle = ComboBoxStyle.DropDown;            // можно выбрать из списка или вписать свой жанр
+            Theme.StyleInput(cmbGenre);
             cmbGenre.Items.AddRange(Genres);
+            Theme.SetPlaceholder(cmbGenre, "Выберите из списка или впишите свой");
             Theme.StyleInput(txtCoverUrl);
             Theme.StyleCombo(cmbPlatform);
             Theme.StyleInput(txtDescription);
@@ -239,8 +240,7 @@ namespace GameAccountRental
                 if (!string.IsNullOrEmpty(info.Genre))
                 {
                     string genre = MapGenre(info.Genre);
-                    int idx = cmbGenre.FindStringExact(genre);
-                    if (idx >= 0) cmbGenre.SelectedIndex = idx; else cmbGenre.Text = genre;
+                    cmbGenre.Text = genre;
                 }
 
                 // при создании выбираем первую найденную платформу; у существующей игры платформу не трогаем

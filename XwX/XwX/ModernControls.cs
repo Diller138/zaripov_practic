@@ -8,7 +8,7 @@ namespace GameAccountRental
     // =====================================================================
     //  Кнопка без системных рамок: скруглённая, с hover/pressed
     // =====================================================================
-    public enum ButtonIcon { None, Key }
+    public enum ButtonIcon { None, Key, Plus }
 
     public class ModernButton : Button
     {
@@ -58,10 +58,22 @@ namespace GameAccountRental
                     g.DrawPath(pen, path);
 
             Color fore = Enabled ? ForeColor : Theme.Lerp(ForeColor, fill, 0.5f);
+            if (_icon == ButtonIcon.Plus && string.IsNullOrEmpty(Text))
+            {
+                // компактная кнопка только с иконкой «+»
+                float pcx = Width / 2f, pcy = Height / 2f;
+                using (var pen = new Pen(fore, 2.4f) { StartCap = LineCap.Round, EndCap = LineCap.Round })
+                {
+                    g.DrawLine(pen, pcx - 6.5f, pcy, pcx + 6.5f, pcy);
+                    g.DrawLine(pen, pcx, pcy - 6.5f, pcx, pcy + 6.5f);
+                }
+                return;
+            }
+
             var flags = TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis |
                         TextFormatFlags.NoPrefix | TextFormatFlags.SingleLine;
             Rectangle tr = ClientRectangle;
-            if (_icon == ButtonIcon.None)
+            if (_icon != ButtonIcon.Key)
                 flags |= TextFormatFlags.HorizontalCenter;
             else
             {

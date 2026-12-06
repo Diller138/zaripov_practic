@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.Drawing;
 using System.Drawing.Drawing2D;
 using System.Globalization;
@@ -238,6 +239,72 @@ namespace GameAccountRental
         {
             if (disposing) _rep.Dispose();
             base.Dispose(disposing);
+        }
+    }
+
+    // =====================================================================
+    //  Поле ввода со списком подсказок (например, жанр): можно вписать своё значение
+    //  или выбрать из выпадающего меню по стрелке справа.
+    // =====================================================================
+    public class ModernComboText : ModernTextBox
+    {
+        private readonly List<string> _items = new List<string>();
+        private bool _hot;
+
+        public List<string> Items { get { return _items; } }
+
+        public ModernComboText()
+        {
+            RightReserve = 34;
+        }
+
+        private Rectangle ArrowRect { get { return new Rectangle(Width - 34, 4, 28, Math.Max(10, Height - 8)); } }
+
+        protected override void OnMouseMove(MouseEventArgs e)
+        {
+            bool hot = ArrowRect.Contains(e.Location);
+            if (hot != _hot) { _hot = hot; Cursor = hot ? Cursors.Hand : Cursors.IBeam; Invalidate(); }
+            base.OnMouseMove(e);
+        }
+
+        protected override void OnMouseLeave(EventArgs e)
+        {
+            _hot = false; Cursor = Cursors.IBeam; Invalidate();
+            base.OnMouseLeave(e);
+        }
+
+        protected override void OnMouseDown(MouseEventArgs e)
+        {
+            if (e.Button == MouseButtons.Left && ArrowRect.Contains(e.Location)) { ShowList(); return; }
+            base.OnMouseDown(e);
+        }
+
+        private void ShowList()
+        {
+            if (_items.Count == 0) return;
+            var menu = ThemedMenu.Create();
+            menu.MinimumSize = new Size(Width, 0);
+            foreach (string item in _items)
+            {
+                string value = item;
+                menu.Items.Add(ThemedMenu.Item(value, (s, e) => { Text = value; Inner.Focus(); Inner.SelectionStart = Inner.Text.Length; }));
+            }
+            menu.Closed += (s, e) => BeginInvoke(new Action(menu.Dispose));
+            menu.Show(this, new Point(0, Height));
+        }
+
+        protected override void PaintExtra(Graphics g)
+        {
+            Rectangle r = ArrowRect;
+            if (_hot)
+                using (var br = new SolidBrush(Color.FromArgb(46, Theme.Accent)))
+                using (var p = Theme.RoundRect(r.X, r.Y, r.Width, r.Height, 6f))
+                    g.FillPath(br, p);
+
+            float cx = r.X + r.Width / 2f, cy = r.Y + r.Height / 2f;
+            using (var pen = new Pen(_hot ? Theme.Accent : Theme.Muted, 1.8f)
+            { StartCap = LineCap.Round, EndCap = LineCap.Round, LineJoin = LineJoin.Round })
+                g.DrawLines(pen, new[] { new PointF(cx - 4.5f, cy - 2f), new PointF(cx, cy + 3f), new PointF(cx + 4.5f, cy - 2f) });
         }
     }
 }

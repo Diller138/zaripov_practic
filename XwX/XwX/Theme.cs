@@ -304,6 +304,18 @@ namespace GameAccountRental
         }
 
         // ======================= КНОПКИ =======================
+        private static readonly ToolTip AddTip = new ToolTip();
+
+        /// <summary>Компактная акцентная кнопка «+» (только иконка) с подсказкой.</summary>
+        public static Button MakeAddButton(string hint)
+        {
+            var b = MakeButton("", BtnKind.Primary);
+            ((ModernButton)b).Icon = ButtonIcon.Plus;
+            b.Size = new Size(40, 36);
+            AddTip.SetToolTip(b, hint);
+            return b;
+        }
+
         public static Button MakeButton(string text, BtnKind kind = BtnKind.Secondary)
         {
             var b = new ModernButton
