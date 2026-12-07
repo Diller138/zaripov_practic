@@ -69,6 +69,48 @@ namespace GameAccountRental
             return new NpgsqlConnection(ConnectionString);
         }
 
+        /// <summary>Случайные ссылки на обложки игр (для экранов входа и регистрации).</summary>
+        /// <summary>
+        /// Возвращает случайные ссылки на обложки игр (только Steam, чтобы на логине были красивые горизонтальные постеры).
+        /// </summary>
+        public static List<string> GetRandomCoverUrls(int count)
+        {
+            var urls = new List<string>();
+            try
+            {
+                // Фильтр по домену steamstatic.com гарантирует, что мы берем только Steam-обложки
+                const string sql = @"
+                    SELECT cover_url 
+                    FROM game 
+                    WHERE cover_url IS NOT NULL 
+                      AND cover_url != '' 
+                      AND cover_url ILIKE '%steamstatic.com%' 
+                    ORDER BY random() 
+                    LIMIT @count";
+
+                using (var conn = CreateConnection())
+                {
+                    conn.Open();
+                    using (var cmd = new NpgsqlCommand(sql, conn))
+                    {
+                        cmd.Parameters.AddWithValue("@count", count);
+                        using (var reader = cmd.ExecuteReader())
+                        {
+                            while (reader.Read())
+                            {
+                                urls.Add(reader.GetString(0));
+                            }
+                        }
+                    }
+                }
+            }
+            catch
+            {
+                // Если БД недоступна — возвращаем пустой список, панель покажет заглушки
+            }
+            return urls;
+        }
+
         private static readonly Dictionary<string, bool> UserColumns = new Dictionary<string, bool>();
 
         /// <summary>Есть ли в users такая колонка; если нет — пробует создать (ADD COLUMN IF NOT EXISTS).</summary>

@@ -197,9 +197,9 @@ namespace GameAccountRental
         private void BuildOrderMenu()
         {
             var menu = ThemedMenu.Create();
-            miAccept = ThemedMenu.Item("Принять", (s, e) => RunAction(OrderAction.Accept));
-            miIssue = ThemedMenu.Item("Выдать", (s, e) => RunAction(OrderAction.Issue));
-            miReject = ThemedMenu.Item("Отклонить", (s, e) => RunAction(OrderAction.Reject), true);
+            miAccept = ThemedMenu.Item("Принять", (s, e) => RunAction(OrderAction.Accept), false, MenuIcon.Check);
+            miIssue = ThemedMenu.Item("Выдать", (s, e) => RunAction(OrderAction.Issue), false, MenuIcon.Key);
+            miReject = ThemedMenu.Item("Отклонить", (s, e) => RunAction(OrderAction.Reject), true, MenuIcon.Cross);
             menu.Items.Add(miAccept);
             menu.Items.Add(miIssue);
             menu.Items.Add(new ToolStripSeparator());

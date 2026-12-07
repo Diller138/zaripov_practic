@@ -3,7 +3,47 @@
   "WorkspaceRootPath": "C:\\Users\\Diller\\Documents\\GitHub\\zaripov_practic\\XwX\\",
   "Documents": [
     {
-      "AbsoluteMoniker": "D:0:0:{15A40CD0-5146-485F-9D48-8973E5393E41}|XwX\\XwX.csproj|c:\\users\\diller\\documents\\github\\zaripov_practic\\xwx\\xwx\\formuserprofile.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "AbsoluteMoniker": "D:0:0:{15A40CD0-5146-485F-9D48-8973E5393E41}|XwX\\XwX.csproj|C:\\Users\\Diller\\Documents\\GitHub\\zaripov_practic\\XwX\\xwx\\actioncontrols.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{15A40CD0-5146-485F-9D48-8973E5393E41}|XwX\\XwX.csproj|solutionrelative:xwx\\actioncontrols.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{15A40CD0-5146-485F-9D48-8973E5393E41}|XwX\\XwX.csproj|C:\\Users\\Diller\\Documents\\GitHub\\zaripov_practic\\XwX\\xwx\\formeditgame.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{15A40CD0-5146-485F-9D48-8973E5393E41}|XwX\\XwX.csproj|solutionrelative:xwx\\formeditgame.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{15A40CD0-5146-485F-9D48-8973E5393E41}|XwX\\XwX.csproj|C:\\Users\\Diller\\Documents\\GitHub\\zaripov_practic\\XwX\\xwx\\formadmin.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{15A40CD0-5146-485F-9D48-8973E5393E41}|XwX\\XwX.csproj|solutionrelative:xwx\\formadmin.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{15A40CD0-5146-485F-9D48-8973E5393E41}|XwX\\XwX.csproj|c:\\users\\diller\\documents\\github\\zaripov_practic\\xwx\\xwx\\databasehelper.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{15A40CD0-5146-485F-9D48-8973E5393E41}|XwX\\XwX.csproj|solutionrelative:xwx\\databasehelper.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{15A40CD0-5146-485F-9D48-8973E5393E41}|XwX\\XwX.csproj|C:\\Users\\Diller\\Documents\\GitHub\\zaripov_practic\\XwX\\xwx\\authart.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{15A40CD0-5146-485F-9D48-8973E5393E41}|XwX\\XwX.csproj|solutionrelative:xwx\\authart.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{15A40CD0-5146-485F-9D48-8973E5393E41}|XwX\\XwX.csproj|C:\\Users\\Diller\\Documents\\GitHub\\zaripov_practic\\XwX\\xwx\\contextmenus.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{15A40CD0-5146-485F-9D48-8973E5393E41}|XwX\\XwX.csproj|solutionrelative:xwx\\contextmenus.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{15A40CD0-5146-485F-9D48-8973E5393E41}|XwX\\XwX.csproj|c:\\users\\diller\\documents\\github\\zaripov_practic\\xwx\\xwx\\formpayment.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{15A40CD0-5146-485F-9D48-8973E5393E41}|XwX\\XwX.csproj|solutionrelative:xwx\\formpayment.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{15A40CD0-5146-485F-9D48-8973E5393E41}|XwX\\XwX.csproj|c:\\users\\diller\\documents\\github\\zaripov_practic\\xwx\\xwx\\helpers.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{15A40CD0-5146-485F-9D48-8973E5393E41}|XwX\\XwX.csproj|solutionrelative:xwx\\helpers.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{15A40CD0-5146-485F-9D48-8973E5393E41}|XwX\\XwX.csproj|C:\\Users\\Diller\\Documents\\GitHub\\zaripov_practic\\XwX\\xwx\\formmanager.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{15A40CD0-5146-485F-9D48-8973E5393E41}|XwX\\XwX.csproj|solutionrelative:xwx\\formmanager.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{15A40CD0-5146-485F-9D48-8973E5393E41}|XwX\\XwX.csproj|C:\\Users\\Diller\\Documents\\GitHub\\zaripov_practic\\XwX\\xwx\\app.config||{FA3CD31E-987B-443A-9B81-186104E8DAC1}",
+      "RelativeMoniker": "D:0:0:{15A40CD0-5146-485F-9D48-8973E5393E41}|XwX\\XwX.csproj|solutionrelative:xwx\\app.config||{FA3CD31E-987B-443A-9B81-186104E8DAC1}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{15A40CD0-5146-485F-9D48-8973E5393E41}|XwX\\XwX.csproj|C:\\Users\\Diller\\Documents\\GitHub\\zaripov_practic\\XwX\\xwx\\formuserprofile.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
       "RelativeMoniker": "D:0:0:{15A40CD0-5146-485F-9D48-8973E5393E41}|XwX\\XwX.csproj|solutionrelative:xwx\\formuserprofile.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
     },
     {
@@ -13,22 +53,6 @@
     {
       "AbsoluteMoniker": "D:0:0:{15A40CD0-5146-485F-9D48-8973E5393E41}|XwX\\XwX.csproj|C:\\Users\\Diller\\Documents\\GitHub\\zaripov_practic\\XwX\\xwx\\profile.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
       "RelativeMoniker": "D:0:0:{15A40CD0-5146-485F-9D48-8973E5393E41}|XwX\\XwX.csproj|solutionrelative:xwx\\profile.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
-    },
-    {
-      "AbsoluteMoniker": "D:0:0:{15A40CD0-5146-485F-9D48-8973E5393E41}|XwX\\XwX.csproj|C:\\Users\\Diller\\Documents\\GitHub\\zaripov_practic\\XwX\\xwx\\contextmenus.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
-      "RelativeMoniker": "D:0:0:{15A40CD0-5146-485F-9D48-8973E5393E41}|XwX\\XwX.csproj|solutionrelative:xwx\\contextmenus.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
-    },
-    {
-      "AbsoluteMoniker": "D:0:0:{15A40CD0-5146-485F-9D48-8973E5393E41}|XwX\\XwX.csproj|C:\\Users\\Diller\\Documents\\GitHub\\zaripov_practic\\XwX\\xwx\\formmanager.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
-      "RelativeMoniker": "D:0:0:{15A40CD0-5146-485F-9D48-8973E5393E41}|XwX\\XwX.csproj|solutionrelative:xwx\\formmanager.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
-    },
-    {
-      "AbsoluteMoniker": "D:0:0:{15A40CD0-5146-485F-9D48-8973E5393E41}|XwX\\XwX.csproj|C:\\Users\\Diller\\Documents\\GitHub\\zaripov_practic\\XwX\\xwx\\formadmin.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
-      "RelativeMoniker": "D:0:0:{15A40CD0-5146-485F-9D48-8973E5393E41}|XwX\\XwX.csproj|solutionrelative:xwx\\formadmin.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
-    },
-    {
-      "AbsoluteMoniker": "D:0:0:{15A40CD0-5146-485F-9D48-8973E5393E41}|XwX\\XwX.csproj|C:\\Users\\Diller\\Documents\\GitHub\\zaripov_practic\\XwX\\xwx\\formeditgame.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
-      "RelativeMoniker": "D:0:0:{15A40CD0-5146-485F-9D48-8973E5393E41}|XwX\\XwX.csproj|solutionrelative:xwx\\formeditgame.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
     },
     {
       "AbsoluteMoniker": "D:0:0:{15A40CD0-5146-485F-9D48-8973E5393E41}|XwX\\XwX.csproj|C:\\Users\\Diller\\Documents\\GitHub\\zaripov_practic\\XwX\\xwx\\moderninputs.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
@@ -59,10 +83,6 @@
       "RelativeMoniker": "D:0:0:{15A40CD0-5146-485F-9D48-8973E5393E41}|XwX\\XwX.csproj|solutionrelative:xwx\\formlogin.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
     },
     {
-      "AbsoluteMoniker": "D:0:0:{15A40CD0-5146-485F-9D48-8973E5393E41}|XwX\\XwX.csproj|C:\\Users\\Diller\\Documents\\GitHub\\zaripov_practic\\XwX\\xwx\\app.config||{FA3CD31E-987B-443A-9B81-186104E8DAC1}",
-      "RelativeMoniker": "D:0:0:{15A40CD0-5146-485F-9D48-8973E5393E41}|XwX\\XwX.csproj|solutionrelative:xwx\\app.config||{FA3CD31E-987B-443A-9B81-186104E8DAC1}"
-    },
-    {
       "AbsoluteMoniker": "D:0:0:{15A40CD0-5146-485F-9D48-8973E5393E41}|XwX\\XwX.csproj|C:\\Users\\Diller\\Documents\\GitHub\\zaripov_practic\\XwX\\xwx\\rawgapihelper.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
       "RelativeMoniker": "D:0:0:{15A40CD0-5146-485F-9D48-8973E5393E41}|XwX\\XwX.csproj|solutionrelative:xwx\\rawgapihelper.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
     },
@@ -75,24 +95,12 @@
       "RelativeMoniker": "D:0:0:{15A40CD0-5146-485F-9D48-8973E5393E41}|XwX\\XwX.csproj|solutionrelative:xwx\\program.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
     },
     {
-      "AbsoluteMoniker": "D:0:0:{15A40CD0-5146-485F-9D48-8973E5393E41}|XwX\\XwX.csproj|C:\\Users\\Diller\\Documents\\GitHub\\zaripov_practic\\XwX\\xwx\\databasehelper.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
-      "RelativeMoniker": "D:0:0:{15A40CD0-5146-485F-9D48-8973E5393E41}|XwX\\XwX.csproj|solutionrelative:xwx\\databasehelper.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
-    },
-    {
-      "AbsoluteMoniker": "D:0:0:{15A40CD0-5146-485F-9D48-8973E5393E41}|XwX\\XwX.csproj|C:\\Users\\Diller\\Documents\\GitHub\\zaripov_practic\\XwX\\xwx\\actioncontrols.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
-      "RelativeMoniker": "D:0:0:{15A40CD0-5146-485F-9D48-8973E5393E41}|XwX\\XwX.csproj|solutionrelative:xwx\\actioncontrols.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
-    },
-    {
       "AbsoluteMoniker": "D:0:0:{15A40CD0-5146-485F-9D48-8973E5393E41}|XwX\\XwX.csproj|C:\\Users\\Diller\\Documents\\GitHub\\zaripov_practic\\XwX\\xwx\\supportcontrols.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
       "RelativeMoniker": "D:0:0:{15A40CD0-5146-485F-9D48-8973E5393E41}|XwX\\XwX.csproj|solutionrelative:xwx\\supportcontrols.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
     },
     {
       "AbsoluteMoniker": "D:0:0:{15A40CD0-5146-485F-9D48-8973E5393E41}|XwX\\XwX.csproj|C:\\Users\\Diller\\Documents\\GitHub\\zaripov_practic\\XwX\\xwx\\overlay.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
       "RelativeMoniker": "D:0:0:{15A40CD0-5146-485F-9D48-8973E5393E41}|XwX\\XwX.csproj|solutionrelative:xwx\\overlay.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
-    },
-    {
-      "AbsoluteMoniker": "D:0:0:{15A40CD0-5146-485F-9D48-8973E5393E41}|XwX\\XwX.csproj|C:\\Users\\Diller\\Documents\\GitHub\\zaripov_practic\\XwX\\xwx\\authart.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
-      "RelativeMoniker": "D:0:0:{15A40CD0-5146-485F-9D48-8973E5393E41}|XwX\\XwX.csproj|solutionrelative:xwx\\authart.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
     },
     {
       "AbsoluteMoniker": "D:0:0:{15A40CD0-5146-485F-9D48-8973E5393E41}|XwX\\XwX.csproj|C:\\Users\\Diller\\Documents\\GitHub\\zaripov_practic\\XwX\\xwx\\emptystate.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
@@ -146,91 +154,20 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 3,
-              "Title": "ContextMenus.cs",
-              "DocumentMoniker": "C:\\Users\\Diller\\Documents\\GitHub\\zaripov_practic\\XwX\\XwX\\ContextMenus.cs",
-              "RelativeDocumentMoniker": "XwX\\ContextMenus.cs",
-              "ToolTip": "C:\\Users\\Diller\\Documents\\GitHub\\zaripov_practic\\XwX\\XwX\\ContextMenus.cs",
-              "RelativeToolTip": "XwX\\ContextMenus.cs",
-              "ViewState": "AgIAAFAAAAAAAAAAAAAowGEAAAAAAAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-12-06T12:55:53.25Z"
-            },
-            {
-              "$type": "Document",
               "DocumentIndex": 2,
-              "Title": "Profile.cs",
-              "DocumentMoniker": "C:\\Users\\Diller\\Documents\\GitHub\\zaripov_practic\\XwX\\XwX\\Profile.cs",
-              "RelativeDocumentMoniker": "XwX\\Profile.cs",
-              "ToolTip": "C:\\Users\\Diller\\Documents\\GitHub\\zaripov_practic\\XwX\\XwX\\Profile.cs",
-              "RelativeToolTip": "XwX\\Profile.cs",
-              "ViewState": "AgIAAAAAAAAAAAAAAAAAAKoBAAAAAAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-12-01T08:39:34.351Z"
-            },
-            {
-              "$type": "Document",
-              "DocumentIndex": 9,
-              "Title": "FormEditAccount.cs",
-              "DocumentMoniker": "C:\\Users\\Diller\\Documents\\GitHub\\zaripov_practic\\XwX\\XwX\\FormEditAccount.cs",
-              "RelativeDocumentMoniker": "XwX\\FormEditAccount.cs",
-              "ToolTip": "C:\\Users\\Diller\\Documents\\GitHub\\zaripov_practic\\XwX\\XwX\\FormEditAccount.cs",
-              "RelativeToolTip": "XwX\\FormEditAccount.cs",
-              "ViewState": "AgIAAEYBAAAAAAAAAADwv1gBAAAAAAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-11-30T04:45:09.317Z"
-            },
-            {
-              "$type": "Document",
-              "DocumentIndex": 8,
-              "Title": "GameCardGrid.cs",
-              "DocumentMoniker": "C:\\Users\\Diller\\Documents\\GitHub\\zaripov_practic\\XwX\\XwX\\GameCardGrid.cs",
-              "RelativeDocumentMoniker": "XwX\\GameCardGrid.cs",
-              "ToolTip": "C:\\Users\\Diller\\Documents\\GitHub\\zaripov_practic\\XwX\\XwX\\GameCardGrid.cs",
-              "RelativeToolTip": "XwX\\GameCardGrid.cs",
-              "ViewState": "AgIAANkAAAAAAAAAAADwv+sAAAAAAAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-12-01T08:41:08.751Z"
-            },
-            {
-              "$type": "Document",
-              "DocumentIndex": 7,
-              "Title": "ModernInputs.cs",
-              "DocumentMoniker": "C:\\Users\\Diller\\Documents\\GitHub\\zaripov_practic\\XwX\\XwX\\ModernInputs.cs",
-              "RelativeDocumentMoniker": "XwX\\ModernInputs.cs",
-              "ToolTip": "C:\\Users\\Diller\\Documents\\GitHub\\zaripov_practic\\XwX\\XwX\\ModernInputs.cs",
-              "RelativeToolTip": "XwX\\ModernInputs.cs",
-              "ViewState": "AgIAACQBAAAAAAAAAADwvzYBAAAAAAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-12-01T08:40:06.07Z"
-            },
-            {
-              "$type": "Document",
-              "DocumentIndex": 6,
-              "Title": "FormEditGame.cs",
-              "DocumentMoniker": "C:\\Users\\Diller\\Documents\\GitHub\\zaripov_practic\\XwX\\XwX\\FormEditGame.cs",
-              "RelativeDocumentMoniker": "XwX\\FormEditGame.cs",
-              "ToolTip": "C:\\Users\\Diller\\Documents\\GitHub\\zaripov_practic\\XwX\\XwX\\FormEditGame.cs",
-              "RelativeToolTip": "XwX\\FormEditGame.cs",
-              "ViewState": "AgIAAIMBAAAAAAAAAADwv5UBAAAAAAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-11-30T04:44:59.725Z"
-            },
-            {
-              "$type": "Document",
-              "DocumentIndex": 5,
               "Title": "FormAdmin.cs",
               "DocumentMoniker": "C:\\Users\\Diller\\Documents\\GitHub\\zaripov_practic\\XwX\\XwX\\FormAdmin.cs",
               "RelativeDocumentMoniker": "XwX\\FormAdmin.cs",
               "ToolTip": "C:\\Users\\Diller\\Documents\\GitHub\\zaripov_practic\\XwX\\XwX\\FormAdmin.cs",
               "RelativeToolTip": "XwX\\FormAdmin.cs",
-              "ViewState": "AgIAAI8CAAAAAAAAAADwv6ECAAABAAAAAAAAAA==",
+              "ViewState": "AgIAACYDAAAAAAAAAAAswD8DAAABAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-11-30T04:17:08.51Z"
+              "WhenOpened": "2026-11-30T04:17:08.51Z",
+              "EditorCaption": ""
             },
             {
               "$type": "Document",
-              "DocumentIndex": 1,
+              "DocumentIndex": 11,
               "Title": "FormMain.cs",
               "DocumentMoniker": "C:\\Users\\Diller\\Documents\\GitHub\\zaripov_practic\\XwX\\XwX\\FormMain.cs",
               "RelativeDocumentMoniker": "XwX\\FormMain.cs",
@@ -242,20 +179,19 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 0,
+              "DocumentIndex": 10,
               "Title": "FormUserProfile.cs",
               "DocumentMoniker": "C:\\Users\\Diller\\Documents\\GitHub\\zaripov_practic\\XwX\\XwX\\FormUserProfile.cs",
               "RelativeDocumentMoniker": "XwX\\FormUserProfile.cs",
               "ToolTip": "C:\\Users\\Diller\\Documents\\GitHub\\zaripov_practic\\XwX\\XwX\\FormUserProfile.cs",
               "RelativeToolTip": "XwX\\FormUserProfile.cs",
-              "ViewState": "AgIAAG8AAAAAAAAAAAA8wIcAAABAAAAAAAAAAA==",
+              "ViewState": "AgIAAGgAAAAAAAAAAAA0wHUAAAAiAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-11-14T16:42:30.535Z",
-              "EditorCaption": ""
+              "WhenOpened": "2026-11-14T16:42:30.535Z"
             },
             {
               "$type": "Document",
-              "DocumentIndex": 11,
+              "DocumentIndex": 17,
               "Title": "ModernControls.cs",
               "DocumentMoniker": "C:\\Users\\Diller\\Documents\\GitHub\\zaripov_practic\\XwX\\XwX\\ModernControls.cs",
               "RelativeDocumentMoniker": "XwX\\ModernControls.cs",
@@ -267,7 +203,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 10,
+              "DocumentIndex": 16,
               "Title": "FormGameDetails.cs",
               "DocumentMoniker": "C:\\Users\\Diller\\Documents\\GitHub\\zaripov_practic\\XwX\\XwX\\FormGameDetails.cs",
               "RelativeDocumentMoniker": "XwX\\FormGameDetails.cs",
@@ -279,19 +215,172 @@
             },
             {
               "$type": "Document",
+              "DocumentIndex": 3,
+              "Title": "DatabaseHelper.cs",
+              "DocumentMoniker": "C:\\Users\\Diller\\Documents\\GitHub\\zaripov_practic\\XwX\\XwX\\DatabaseHelper.cs",
+              "RelativeDocumentMoniker": "XwX\\DatabaseHelper.cs",
+              "ToolTip": "C:\\Users\\Diller\\Documents\\GitHub\\zaripov_practic\\XwX\\XwX\\DatabaseHelper.cs",
+              "RelativeToolTip": "XwX\\DatabaseHelper.cs",
+              "ViewState": "AgIAAHEAAAAAAAAAAAAUwG8AAAAJAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-11-30T06:27:15.385Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 5,
+              "Title": "ContextMenus.cs",
+              "DocumentMoniker": "C:\\Users\\Diller\\Documents\\GitHub\\zaripov_practic\\XwX\\XwX\\ContextMenus.cs",
+              "RelativeDocumentMoniker": "XwX\\ContextMenus.cs",
+              "ToolTip": "C:\\Users\\Diller\\Documents\\GitHub\\zaripov_practic\\XwX\\XwX\\ContextMenus.cs",
+              "RelativeToolTip": "XwX\\ContextMenus.cs",
+              "ViewState": "AgIAAGoAAAAAAAAAAAAiwHgAAAApAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-12-06T12:55:53.25Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
               "DocumentIndex": 4,
+              "Title": "AuthArt.cs",
+              "DocumentMoniker": "C:\\Users\\Diller\\Documents\\GitHub\\zaripov_practic\\XwX\\XwX\\AuthArt.cs",
+              "RelativeDocumentMoniker": "XwX\\AuthArt.cs",
+              "ToolTip": "C:\\Users\\Diller\\Documents\\GitHub\\zaripov_practic\\XwX\\XwX\\AuthArt.cs",
+              "RelativeToolTip": "XwX\\AuthArt.cs",
+              "ViewState": "AgIAAOUAAAAAAAAAAAAUwPsAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-11-30T04:16:02.319Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 0,
+              "Title": "ActionControls.cs",
+              "DocumentMoniker": "C:\\Users\\Diller\\Documents\\GitHub\\zaripov_practic\\XwX\\XwX\\ActionControls.cs",
+              "RelativeDocumentMoniker": "XwX\\ActionControls.cs",
+              "ToolTip": "C:\\Users\\Diller\\Documents\\GitHub\\zaripov_practic\\XwX\\XwX\\ActionControls.cs",
+              "RelativeToolTip": "XwX\\ActionControls.cs",
+              "ViewState": "AgIAAK0BAAAAAAAAAAAUwLkBAAANAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-12-02T07:34:46.422Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 1,
+              "Title": "FormEditGame.cs",
+              "DocumentMoniker": "C:\\Users\\Diller\\Documents\\GitHub\\zaripov_practic\\XwX\\XwX\\FormEditGame.cs",
+              "RelativeDocumentMoniker": "XwX\\FormEditGame.cs",
+              "ToolTip": "C:\\Users\\Diller\\Documents\\GitHub\\zaripov_practic\\XwX\\XwX\\FormEditGame.cs",
+              "RelativeToolTip": "XwX\\FormEditGame.cs",
+              "ViewState": "AgIAAHwBAAAAAAAAAAAswJUBAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-11-30T04:44:59.725Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 6,
+              "Title": "FormPayment.cs",
+              "DocumentMoniker": "C:\\Users\\Diller\\Documents\\GitHub\\zaripov_practic\\XwX\\XwX\\FormPayment.cs",
+              "RelativeDocumentMoniker": "XwX\\FormPayment.cs",
+              "ToolTip": "C:\\Users\\Diller\\Documents\\GitHub\\zaripov_practic\\XwX\\XwX\\FormPayment.cs",
+              "RelativeToolTip": "XwX\\FormPayment.cs",
+              "ViewState": "AgIAANEAAAAAAAAAAAAUwN0AAAARAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-12-07T19:37:57.191Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 8,
               "Title": "FormManager.cs",
               "DocumentMoniker": "C:\\Users\\Diller\\Documents\\GitHub\\zaripov_practic\\XwX\\XwX\\FormManager.cs",
               "RelativeDocumentMoniker": "XwX\\FormManager.cs",
               "ToolTip": "C:\\Users\\Diller\\Documents\\GitHub\\zaripov_practic\\XwX\\XwX\\FormManager.cs",
               "RelativeToolTip": "XwX\\FormManager.cs",
-              "ViewState": "AgIAAE0BAAAAAAAAAADwv18BAAAAAAAAAAAAAA==",
+              "ViewState": "AgIAAEkBAAAAAAAAAAAUwF8BAAAAAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-10-30T09:46:39.131Z"
+              "WhenOpened": "2026-10-30T09:46:39.131Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 7,
+              "Title": "Helpers.cs",
+              "DocumentMoniker": "C:\\Users\\Diller\\Documents\\GitHub\\zaripov_practic\\XwX\\XwX\\Helpers.cs",
+              "RelativeDocumentMoniker": "XwX\\Helpers.cs",
+              "ToolTip": "C:\\Users\\Diller\\Documents\\GitHub\\zaripov_practic\\XwX\\XwX\\Helpers.cs",
+              "RelativeToolTip": "XwX\\Helpers.cs",
+              "ViewState": "AgIAABkBAAAAAAAAAAAUwDIBAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-12-07T19:37:16.538Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 13,
+              "Title": "ModernInputs.cs",
+              "DocumentMoniker": "C:\\Users\\Diller\\Documents\\GitHub\\zaripov_practic\\XwX\\XwX\\ModernInputs.cs",
+              "RelativeDocumentMoniker": "XwX\\ModernInputs.cs",
+              "ToolTip": "C:\\Users\\Diller\\Documents\\GitHub\\zaripov_practic\\XwX\\XwX\\ModernInputs.cs",
+              "RelativeToolTip": "XwX\\ModernInputs.cs",
+              "ViewState": "AgIAACQBAAAAAAAAAADwvzYBAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-12-01T08:40:06.07Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 14,
+              "Title": "GameCardGrid.cs",
+              "DocumentMoniker": "C:\\Users\\Diller\\Documents\\GitHub\\zaripov_practic\\XwX\\XwX\\GameCardGrid.cs",
+              "RelativeDocumentMoniker": "XwX\\GameCardGrid.cs",
+              "ToolTip": "C:\\Users\\Diller\\Documents\\GitHub\\zaripov_practic\\XwX\\XwX\\GameCardGrid.cs",
+              "RelativeToolTip": "XwX\\GameCardGrid.cs",
+              "ViewState": "AgIAANkAAAAAAAAAAADwv+sAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-12-01T08:41:08.751Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 15,
+              "Title": "FormEditAccount.cs",
+              "DocumentMoniker": "C:\\Users\\Diller\\Documents\\GitHub\\zaripov_practic\\XwX\\XwX\\FormEditAccount.cs",
+              "RelativeDocumentMoniker": "XwX\\FormEditAccount.cs",
+              "ToolTip": "C:\\Users\\Diller\\Documents\\GitHub\\zaripov_practic\\XwX\\XwX\\FormEditAccount.cs",
+              "RelativeToolTip": "XwX\\FormEditAccount.cs",
+              "ViewState": "AgIAAEYBAAAAAAAAAADwv1gBAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-11-30T04:45:09.317Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 9,
+              "Title": "App.config",
+              "DocumentMoniker": "C:\\Users\\Diller\\Documents\\GitHub\\zaripov_practic\\XwX\\XwX\\App.config",
+              "RelativeDocumentMoniker": "XwX\\App.config",
+              "ToolTip": "C:\\Users\\Diller\\Documents\\GitHub\\zaripov_practic\\XwX\\XwX\\App.config",
+              "RelativeToolTip": "XwX\\App.config",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAYAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000601|",
+              "WhenOpened": "2026-12-03T10:58:57.87Z",
+              "EditorCaption": ""
             },
             {
               "$type": "Document",
               "DocumentIndex": 12,
+              "Title": "Profile.cs",
+              "DocumentMoniker": "C:\\Users\\Diller\\Documents\\GitHub\\zaripov_practic\\XwX\\XwX\\Profile.cs",
+              "RelativeDocumentMoniker": "XwX\\Profile.cs",
+              "ToolTip": "C:\\Users\\Diller\\Documents\\GitHub\\zaripov_practic\\XwX\\XwX\\Profile.cs",
+              "RelativeToolTip": "XwX\\Profile.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAKoBAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-12-01T08:39:34.351Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 18,
               "Title": "Theme.cs",
               "DocumentMoniker": "C:\\Users\\Diller\\Documents\\GitHub\\zaripov_practic\\XwX\\XwX\\Theme.cs",
               "RelativeDocumentMoniker": "XwX\\Theme.cs",
@@ -303,7 +392,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 13,
+              "DocumentIndex": 19,
               "Title": "FormLogin.cs",
               "DocumentMoniker": "C:\\Users\\Diller\\Documents\\GitHub\\zaripov_practic\\XwX\\XwX\\FormLogin.cs",
               "RelativeDocumentMoniker": "XwX\\FormLogin.cs",
@@ -315,19 +404,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 18,
-              "Title": "DatabaseHelper.cs",
-              "DocumentMoniker": "C:\\Users\\Diller\\Documents\\GitHub\\zaripov_practic\\XwX\\XwX\\DatabaseHelper.cs",
-              "RelativeDocumentMoniker": "XwX\\DatabaseHelper.cs",
-              "ToolTip": "C:\\Users\\Diller\\Documents\\GitHub\\zaripov_practic\\XwX\\XwX\\DatabaseHelper.cs",
-              "RelativeToolTip": "XwX\\DatabaseHelper.cs",
-              "ViewState": "AgIAAF4BAAAAAAAAAAAYwKMBAAAAAAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-11-30T06:27:15.385Z"
-            },
-            {
-              "$type": "Document",
-              "DocumentIndex": 16,
+              "DocumentIndex": 21,
               "Title": "FormAccountDetails.cs",
               "DocumentMoniker": "C:\\Users\\Diller\\Documents\\GitHub\\zaripov_practic\\XwX\\XwX\\FormAccountDetails.cs",
               "RelativeDocumentMoniker": "XwX\\FormAccountDetails.cs",
@@ -339,19 +416,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 14,
-              "Title": "App.config",
-              "DocumentMoniker": "C:\\Users\\Diller\\Documents\\GitHub\\zaripov_practic\\XwX\\XwX\\App.config",
-              "RelativeDocumentMoniker": "XwX\\App.config",
-              "ToolTip": "C:\\Users\\Diller\\Documents\\GitHub\\zaripov_practic\\XwX\\XwX\\App.config",
-              "RelativeToolTip": "XwX\\App.config",
-              "ViewState": "AgIAAAAAAAAAAAAAAAAAABIAAABAAAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000601|",
-              "WhenOpened": "2026-12-03T10:58:57.87Z"
-            },
-            {
-              "$type": "Document",
-              "DocumentIndex": 15,
+              "DocumentIndex": 20,
               "Title": "RawgApiHelper.cs",
               "DocumentMoniker": "C:\\Users\\Diller\\Documents\\GitHub\\zaripov_practic\\XwX\\XwX\\RawgApiHelper.cs",
               "RelativeDocumentMoniker": "XwX\\RawgApiHelper.cs",
@@ -363,7 +428,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 17,
+              "DocumentIndex": 22,
               "Title": "Program.cs",
               "DocumentMoniker": "C:\\Users\\Diller\\Documents\\GitHub\\zaripov_practic\\XwX\\XwX\\Program.cs",
               "RelativeDocumentMoniker": "XwX\\Program.cs",
@@ -375,7 +440,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 20,
+              "DocumentIndex": 23,
               "Title": "SupportControls.cs",
               "DocumentMoniker": "C:\\Users\\Diller\\Documents\\GitHub\\zaripov_practic\\XwX\\XwX\\SupportControls.cs",
               "RelativeDocumentMoniker": "XwX\\SupportControls.cs",
@@ -387,19 +452,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 19,
-              "Title": "ActionControls.cs",
-              "DocumentMoniker": "C:\\Users\\Diller\\Documents\\GitHub\\zaripov_practic\\XwX\\XwX\\ActionControls.cs",
-              "RelativeDocumentMoniker": "XwX\\ActionControls.cs",
-              "ToolTip": "C:\\Users\\Diller\\Documents\\GitHub\\zaripov_practic\\XwX\\XwX\\ActionControls.cs",
-              "RelativeToolTip": "XwX\\ActionControls.cs",
-              "ViewState": "AgIAADIAAAAAAAAAAAAAAHIBAAAAAAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-12-02T07:34:46.422Z"
-            },
-            {
-              "$type": "Document",
-              "DocumentIndex": 21,
+              "DocumentIndex": 24,
               "Title": "Overlay.cs",
               "DocumentMoniker": "C:\\Users\\Diller\\Documents\\GitHub\\zaripov_practic\\XwX\\XwX\\Overlay.cs",
               "RelativeDocumentMoniker": "XwX\\Overlay.cs",
@@ -411,19 +464,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 22,
-              "Title": "AuthArt.cs",
-              "DocumentMoniker": "C:\\Users\\Diller\\Documents\\GitHub\\zaripov_practic\\XwX\\XwX\\AuthArt.cs",
-              "RelativeDocumentMoniker": "XwX\\AuthArt.cs",
-              "ToolTip": "C:\\Users\\Diller\\Documents\\GitHub\\zaripov_practic\\XwX\\XwX\\AuthArt.cs",
-              "RelativeToolTip": "XwX\\AuthArt.cs",
-              "ViewState": "AgIAAAAAAAAAAAAAAAAAAA4AAAAvAAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-11-30T04:16:02.319Z"
-            },
-            {
-              "$type": "Document",
-              "DocumentIndex": 23,
+              "DocumentIndex": 25,
               "Title": "EmptyState.cs",
               "DocumentMoniker": "C:\\Users\\Diller\\Documents\\GitHub\\zaripov_practic\\XwX\\XwX\\EmptyState.cs",
               "RelativeDocumentMoniker": "XwX\\EmptyState.cs",
@@ -435,7 +476,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 24,
+              "DocumentIndex": 26,
               "Title": "HeaderControls.cs",
               "DocumentMoniker": "C:\\Users\\Diller\\Documents\\GitHub\\zaripov_practic\\XwX\\XwX\\HeaderControls.cs",
               "RelativeDocumentMoniker": "XwX\\HeaderControls.cs",
@@ -447,7 +488,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 26,
+              "DocumentIndex": 28,
               "Title": "ModernControls.cs [\u041A\u043E\u043D\u0441\u0442\u0440\u0443\u043A\u0442\u043E\u0440]",
               "DocumentMoniker": "C:\\Users\\Diller\\Documents\\GitHub\\zaripov_practic\\XwX\\XwX\\ModernControls.cs",
               "RelativeDocumentMoniker": "XwX\\ModernControls.cs",
@@ -458,7 +499,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 25,
+              "DocumentIndex": 27,
               "Title": "FormRegister.cs",
               "DocumentMoniker": "C:\\Users\\Diller\\Documents\\GitHub\\zaripov_practic\\XwX\\XwX\\FormRegister.cs",
               "RelativeDocumentMoniker": "XwX\\FormRegister.cs",
@@ -470,7 +511,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 28,
+              "DocumentIndex": 30,
               "Title": "ThemeToggle.cs",
               "DocumentMoniker": "C:\\Users\\Diller\\Documents\\GitHub\\zaripov_practic\\XwX\\XwX\\ThemeToggle.cs",
               "RelativeDocumentMoniker": "XwX\\ThemeToggle.cs",
@@ -482,7 +523,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 27,
+              "DocumentIndex": 29,
               "Title": "FormSplash.cs",
               "DocumentMoniker": "C:\\Users\\Diller\\Documents\\GitHub\\zaripov_practic\\XwX\\XwX\\FormSplash.cs",
               "RelativeDocumentMoniker": "XwX\\FormSplash.cs",

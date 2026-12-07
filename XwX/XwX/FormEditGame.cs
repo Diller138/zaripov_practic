@@ -199,7 +199,7 @@ namespace GameAccountRental
 
         // ---------- загрузка из RAWG ----------
 
-        private static string MapGenre(string g)
+        internal static string MapGenre(string g)
         {
             switch (g)
             {

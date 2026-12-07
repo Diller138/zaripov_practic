@@ -215,6 +215,10 @@ namespace GameAccountRental
                     int? days = Theme.PromptNumber(owner, "Аренда", "На сколько дней арендовать?", 1, 365, 1);
                     if (!days.HasValue) return false; // отмена
 
+                    // Имитация оплаты (заглушка для демонстрации): заказ создаётся только после «успешной» оплаты.
+                    // Ничего не пишет в БД и не меняет логику заказов ниже.
+                    if (!PaymentDialog.Pay(owner, GetPricePerDay(conn, accountId), days.Value)) return false;
+
                     using (var tx = conn.BeginTransaction())
                     {
                         // Атомарно «занимаем» аккаунт: сработает, только если он всё ещё свободен
@@ -266,6 +270,16 @@ namespace GameAccountRental
                 System.Diagnostics.Debug.WriteLine(ex);
                 Theme.Error("Не удалось оформить аренду. Проверьте подключение к базе данных и попробуйте ещё раз.");
                 return false;
+            }
+        }
+
+        private static decimal GetPricePerDay(NpgsqlConnection conn, int accountId)
+        {
+            using (var cmd = new NpgsqlCommand("SELECT price_per_day FROM account WHERE id = @aid", conn))
+            {
+                cmd.Parameters.Add(new NpgsqlParameter("@aid", accountId));
+                object res = cmd.ExecuteScalar();
+                return res == null || res == DBNull.Value ? 0m : Convert.ToDecimal(res);
             }
         }
 

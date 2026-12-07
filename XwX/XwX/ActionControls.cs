@@ -399,4 +399,53 @@ namespace GameAccountRental
             if (ActionClicked != null) ActionClicked(id, action);
         }
     }
+
+    /// <summary>Тонкий скруглённый прогресс-бар с подписью («15 / 95») в стиле приложения.</summary>
+    public class ThemedProgressBar : Control
+    {
+        private int _max = 100, _value;
+        private string _text = "";
+
+        public ThemedProgressBar()
+        {
+            SetStyle(ControlStyles.UserPaint | ControlStyles.AllPaintingInWmPaint |
+                     ControlStyles.OptimizedDoubleBuffer | ControlStyles.ResizeRedraw, true);
+            Size = new Size(260, 22);
+            TabStop = false;
+        }
+
+        public int Maximum { get { return _max; } set { _max = Math.Max(1, value); Invalidate(); } }
+        public int Value { get { return _value; } set { _value = Math.Max(0, Math.Min(_max, value)); Invalidate(); } }
+        public string Caption { get { return _text; } set { _text = value ?? ""; Invalidate(); } }
+
+        protected override void OnPaint(PaintEventArgs e)
+        {
+            var g = e.Graphics;
+            g.SmoothingMode = SmoothingMode.AntiAlias;
+            g.Clear(Theme.EffectiveBack(this));
+
+            float r = Height / 2f - 1f;
+            using (var track = Theme.RoundRect(0.5f, 0.5f, Width - 1f, Height - 1f, r))
+            {
+                using (var br = new SolidBrush(Theme.InputBg)) g.FillPath(br, track);
+
+                float frac = (float)_value / _max;
+                if (frac > 0f)
+                {
+                    var state = g.Save();
+                    g.SetClip(track, CombineMode.Intersect);
+                    using (var br = new SolidBrush(Theme.Accent))
+                        g.FillRectangle(br, 0, 0, Math.Max(Height, (Width - 1) * frac), Height);
+                    g.Restore(state);
+                }
+                using (var pen = new Pen(Theme.InputBorder)) g.DrawPath(pen, track);
+            }
+
+            if (_text.Length > 0)
+                using (var f = new Font("Segoe UI", 8.5f, FontStyle.Bold))
+                    TextRenderer.DrawText(g, _text, f, ClientRectangle,
+                        (float)_value / _max > 0.5f ? Color.White : Theme.Text,
+                        TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding);
+        }
+    }
 }

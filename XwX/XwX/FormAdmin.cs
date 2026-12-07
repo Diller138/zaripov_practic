@@ -31,7 +31,8 @@ namespace GameAccountRental
 
         private ThemedTabControl tabs;
         private DataGridView dgvGames, dgvAccounts, dgvUsers, dgvOrders;
-        private Button btnAddGame, btnFillRawg;
+        private Button btnAddGame, btnFillRawg, btnFillEmpty;
+        private ThemedProgressBar progressFill;
         private bool rawgRunning;
         private Button btnAddAccount;
         private Button btnToggleUser;
@@ -85,7 +86,13 @@ namespace GameAccountRental
             btnFillRawg = Theme.MakeButton("Заполнить описания из RAWG", BtnKind.Secondary);
             btnFillRawg.Width = 280;
             btnFillRawg.Click += BtnFillRawg_Click;
-            tabGames.Controls.Add(MakeButtonPanel(btnAddGame, btnFillRawg));
+            btnFillEmpty = Theme.MakeButton("Заполнить пустые поля", BtnKind.Secondary);
+            btnFillEmpty.Width = 230;
+            btnFillEmpty.Click += BtnFillEmpty_Click;
+            progressFill = new ThemedProgressBar { Visible = false, Margin = new Padding(14, 11, 0, 0) };
+            var gamesBar = MakeButtonPanel(btnAddGame, btnFillRawg, btnFillEmpty);
+            gamesBar.Controls.Add(progressFill);
+            tabGames.Controls.Add(gamesBar);
             tabs.TabPages.Add(tabGames);
 
             // ---------- Вкладка «Аккаунты» ----------
@@ -119,7 +126,7 @@ namespace GameAccountRental
 
             // контекстное меню пользователей: блокировка / разблокировка выбранной строки
             var usersMenu = ThemedMenu.Create();
-            var miToggle = ThemedMenu.Item("Заблокировать", (s, e) => BtnToggleUser_Click(null, EventArgs.Empty));
+            var miToggle = ThemedMenu.Item("Заблокировать", (s, e) => BtnToggleUser_Click(null, EventArgs.Empty), false, MenuIcon.Lock);
             usersMenu.Items.Add(miToggle);
             usersMenu.Opening += (s, e) =>
             {
@@ -207,9 +214,9 @@ namespace GameAccountRental
         private static void MakeRowMenu(DataGridView dgv, string addText, Action add, Action edit, Action delete)
         {
             var menu = ThemedMenu.Create();
-            var miAdd = ThemedMenu.Item(addText, (s, e) => add());
-            var miEdit = ThemedMenu.Item("Изменить", (s, e) => edit());
-            var miDelete = ThemedMenu.Item("Удалить", (s, e) => delete(), true);
+            var miAdd = ThemedMenu.Item(addText, (s, e) => add(), false, MenuIcon.Plus);
+            var miEdit = ThemedMenu.Item("Изменить", (s, e) => edit(), false, MenuIcon.Pencil);
+            var miDelete = ThemedMenu.Item("Удалить", (s, e) => delete(), true, MenuIcon.Trash);
             menu.Items.Add(miAdd);
             menu.Items.Add(new ToolStripSeparator());
             menu.Items.Add(miEdit);
@@ -499,6 +506,157 @@ namespace GameAccountRental
             if (aborted) msg += "\n\nЗагрузка остановлена: " + lastError;
             else if (lastError != null) msg += "\nПоследняя ошибка: " + lastError;
             if (aborted || failed > 0) Theme.Warn(msg); else Theme.Info(msg);
+        }
+
+        // ---------- «Заполнить пустые поля»: дозаполняет только пустые cover_url / description / genre ----------
+
+        private static bool IsEmptyValue(object v)
+        {
+            return v == null || v == DBNull.Value || string.IsNullOrWhiteSpace(Convert.ToString(v));
+        }
+
+        private async void BtnFillEmpty_Click(object sender, EventArgs e)
+        {
+            if (rawgRunning) return;
+
+            if (!DatabaseHelper.EnsureGameSchema())
+            {
+                Theme.Error("Не удалось добавить колонки description и rawg_id в таблицу game. Выполните вручную:\n" +
+                            "ALTER TABLE game ADD COLUMN IF NOT EXISTS description TEXT, ADD COLUMN IF NOT EXISTS rawg_id INTEGER;");
+                return;
+            }
+
+            // игры, у которых пусто хотя бы одно из трёх полей (NULL или пустая строка)
+            DataTable games;
+            try
+            {
+                games = Query(
+                    "SELECT id, title, genre, cover_url, description FROM game " +
+                    "WHERE COALESCE(TRIM(cover_url), '') = '' OR COALESCE(TRIM(description), '') = '' OR COALESCE(TRIM(genre), '') = '' " +
+                    "ORDER BY title");
+            }
+            catch (Exception ex) { Theme.Error(ex.Message); return; }
+
+            if (games.Rows.Count == 0)
+            {
+                Theme.Info("Пустых полей нет: у всех игр заполнены обложка, описание и жанр.");
+                return;
+            }
+
+            if (Dialogs.Message(this, "Игр с пустыми полями: " + games.Rows.Count + ". Заполняются только пустые поля, " +
+                    "уже заполненные не изменятся. Продолжить?", "Заполнить пустые поля",
+                    MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes) return;
+
+            rawgRunning = true;
+            btnFillEmpty.Enabled = false;
+            btnFillRawg.Enabled = false;
+            string oldText = btnFillEmpty.Text;
+            progressFill.Maximum = games.Rows.Count;
+            progressFill.Value = 0;
+            progressFill.Caption = "0 / " + games.Rows.Count;
+            progressFill.Visible = true;
+
+            // одно название на нескольких платформах — один запрос к RAWG
+            var cache = new System.Collections.Generic.Dictionary<string, RawgGameInfo>(StringComparer.OrdinalIgnoreCase);
+            int filled = 0, unchanged = 0, failed = 0;
+            string lastError = null;
+            bool aborted = false;
+
+            try
+            {
+                for (int i = 0; i < games.Rows.Count; i++)
+                {
+                    if (IsDisposed) return;
+                    DataRow row = games.Rows[i];
+                    string title = Convert.ToString(row["title"]);
+
+                    RawgGameInfo info;
+                    if (!cache.TryGetValue(title, out info))
+                    {
+                        try
+                        {
+                            info = await RawgApiHelper.SearchGameAsync(title);
+                        }
+                        catch (RawgException ex)
+                        {
+                            info = null; failed++; lastError = ex.Message;
+                            if (ex.Fatal) { aborted = true; break; }     // неверный ключ / лимит — дальше нет смысла
+                        }
+                        catch (Exception ex)
+                        {
+                            info = null; failed++; lastError = ex.Message;
+                        }
+                        cache[title] = info;
+                        await System.Threading.Tasks.Task.Delay(1000);   // пауза между запросами к RAWG и переводчику
+                    }
+
+                    bool changed = false;
+                    if (info != null)
+                    {
+                        try
+                        {
+                            changed = FillEmptyGameFields(Convert.ToInt32(row["id"]), info,
+                                IsEmptyValue(row["cover_url"]), IsEmptyValue(row["description"]), IsEmptyValue(row["genre"]));
+                        }
+                        catch (Exception ex) { failed++; lastError = ex.Message; }
+                    }
+
+                    if (changed) filled++; else unchanged++;
+
+                    progressFill.Value = i + 1;
+                    progressFill.Caption = (i + 1) + " / " + games.Rows.Count;
+                    btnFillEmpty.Text = "Заполнение...";
+                }
+            }
+            finally
+            {
+                rawgRunning = false;
+                if (!IsDisposed)
+                {
+                    btnFillEmpty.Enabled = true;
+                    btnFillRawg.Enabled = true;
+                    btnFillEmpty.Text = oldText;
+                    progressFill.Visible = false;
+                    LoadGames();
+                }
+            }
+
+            if (IsDisposed) return;
+            string msg = "Заполнено " + filled + " игр, " + unchanged + " игр остались без изменений (не найдены в RAWG).";
+            if (aborted) msg += "\n\nЗагрузка остановлена: " + lastError;
+            else if (failed > 0) msg += "\nОшибок запросов: " + failed + (lastError != null ? " (последняя: " + lastError + ")" : "");
+            if (aborted || failed > 0) Theme.Warn(msg); else Theme.Info(msg);
+        }
+
+        /// <summary>
+        /// Записывает данные RAWG ТОЛЬКО в пустые поля. Условие CASE на стороне БД дополнительно гарантирует,
+        /// что уже заполненное значение не будет перезаписано. Возвращает true, если что-то записано.
+        /// </summary>
+        private static bool FillEmptyGameFields(int id, RawgGameInfo info, bool needCover, bool needDesc, bool needGenre)
+        {
+            string genre = string.IsNullOrWhiteSpace(info.Genre) ? null : FormEditGame.MapGenre(info.Genre);
+            var sets = new System.Collections.Generic.List<string>();
+            if (needCover && !string.IsNullOrWhiteSpace(info.CoverUrl))
+                sets.Add("cover_url = CASE WHEN COALESCE(TRIM(cover_url), '') = '' THEN @cover ELSE cover_url END");
+            if (needDesc && !string.IsNullOrWhiteSpace(info.Description))
+                sets.Add("description = CASE WHEN COALESCE(TRIM(description), '') = '' THEN @desc ELSE description END");
+            if (needGenre && genre != null)
+                sets.Add("genre = CASE WHEN COALESCE(TRIM(genre), '') = '' THEN @genre ELSE genre END");
+            if (sets.Count == 0) return false;
+
+            using (var conn = new NpgsqlConnection(ConnStr))
+            using (var cmd = new NpgsqlCommand("UPDATE game SET " + string.Join(", ", sets) + " WHERE id = @id", conn))
+            {
+                cmd.Parameters.Add(new NpgsqlParameter("@id", id));
+                if (needCover && !string.IsNullOrWhiteSpace(info.CoverUrl))
+                    cmd.Parameters.Add(new NpgsqlParameter("@cover", NpgsqlTypes.NpgsqlDbType.Text) { Value = info.CoverUrl });
+                if (needDesc && !string.IsNullOrWhiteSpace(info.Description))
+                    cmd.Parameters.Add(new NpgsqlParameter("@desc", NpgsqlTypes.NpgsqlDbType.Text) { Value = info.Description });
+                if (needGenre && genre != null)
+                    cmd.Parameters.Add(new NpgsqlParameter("@genre", NpgsqlTypes.NpgsqlDbType.Text) { Value = genre });
+                conn.Open();
+                return cmd.ExecuteNonQuery() > 0;
+            }
         }
 
         private static void UpdateGameFromRawg(string title, RawgGameInfo info)
