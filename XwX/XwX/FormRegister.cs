@@ -140,6 +140,10 @@ namespace GameAccountRental
             {
                 Theme.Warn("Этот логин уже существует");
             }
+            catch (PostgresException ex) when (ex.SqlState == "23514")
+            {
+                Theme.Warn("Введите корректный email (например, name@example.com).");
+            }
             catch (Exception ex)
             {
                 Theme.Error(ex.Message);

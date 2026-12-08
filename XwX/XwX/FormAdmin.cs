@@ -83,7 +83,7 @@ namespace GameAccountRental
             MakeRowMenu(dgvGames, "Добавить игру", () => OpenGameEditor(null),
                 () => { int? id = GetSelectedId(dgvGames); if (id.HasValue) OpenGameEditor(id); },
                 () => BtnDeleteGame_Click(null, EventArgs.Empty));
-            btnFillRawg = Theme.MakeButton("Заполнить описания из RAWG", BtnKind.Secondary);
+            btnFillRawg = Theme.MakeButton("Заполнить все записи", BtnKind.Secondary);
             btnFillRawg.Width = 280;
             btnFillRawg.Click += BtnFillRawg_Click;
             btnFillEmpty = Theme.MakeButton("Заполнить пустые поля", BtnKind.Secondary);

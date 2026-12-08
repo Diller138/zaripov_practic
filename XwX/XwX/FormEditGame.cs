@@ -79,7 +79,7 @@ namespace GameAccountRental
             Theme.SetPlaceholder(txtDescription, "Описание игры (можно загрузить из RAWG)");
 
             // строка «Название + Загрузить из RAWG»
-            btnRawg = Theme.MakeButton("Загрузить из RAWG", BtnKind.Secondary);
+            btnRawg = Theme.MakeButton("Загрузить", BtnKind.Secondary);
             btnRawg.Click += BtnRawg_Click;
             var titleRow = new Panel { Width = 450, Height = 42, Tag = Skin.Surface };
             txtTitle.SetBounds(0, 0, 292, 42);
